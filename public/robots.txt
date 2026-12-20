@@ -20,4 +20,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://harshal-patel-in.github.io/sitemap-index.xml
+Sitemap: https://interactive-2-5d-parallax-site.harshalpatel0210.workers.dev/sitemap-index.xml

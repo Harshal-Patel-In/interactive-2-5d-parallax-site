@@ -6,12 +6,12 @@ export const SITE = {
   title: 'interactive-2-5d-parallax - Turn Layered Art into an Interactive 2.5D WebGL Hero',
   description:
     'Open-source AI agent skill and zero-key MCP server turning multi-layer PNG, JPG, and WebP artwork into deployable 2.5D WebGL scenes across Lite HTML and React Three Fiber.',
-  url: 'https://harshal-patel-in.github.io',
+  url: 'https://interactive-2-5d-parallax-site.harshalpatel0210.workers.dev',
   ogImage: '/og-preview.png',
   installCmd: 'npx skills add Harshal-Patel-In/interactive-2-5d-parallax --skill interactive-2-5d-parallax',
   mcpCmd: 'npx -y -p interactive-2-5d-parallax parallax-mcp',
   links: {
-    liveSite: 'https://harshal-patel-in.github.io/interactive-2-5d-parallax',
+    liveSite: 'https://interactive-2-5d-parallax-site.harshalpatel0210.workers.dev',
     github: 'https://github.com/Harshal-Patel-In/interactive-2-5d-parallax',
     npm: 'https://www.npmjs.com/package/interactive-2-5d-parallax',
     skillsSh: 'https://skills.sh/Harshal-Patel-In/interactive-2-5d-parallax',
