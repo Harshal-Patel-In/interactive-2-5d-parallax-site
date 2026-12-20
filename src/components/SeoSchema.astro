@@ -1,0 +1,76 @@
+---
+import { SITE, FAQS } from '../data/site';
+
+interface Props {
+  pageTitle?: string;
+  pageUrl: string;
+  includeFaq?: boolean;
+  breadcrumb?: { name: string; item: string }[];
+}
+
+const { pageTitle = SITE.title, pageUrl, includeFaq = false, breadcrumb = [] } = Astro.props;
+
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'SoftwareApplication',
+    name: SITE.name,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Cross-platform (Node.js 18+ / Bun)',
+    softwareVersion: SITE.version,
+    license: 'https://opensource.org/licenses/MIT',
+    description: SITE.description,
+    url: SITE.url,
+    codeRepository: SITE.links.github,
+    downloadUrl: SITE.links.npm,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    author: { '@id': `${SITE.url}/#author` },
+  },
+  {
+    '@type': 'Person',
+    '@id': `${SITE.url}/#author`,
+    name: 'Harshal Patel',
+    alternateName: SITE.author,
+    url: `${SITE.url}/about`,
+    sameAs: [
+      SITE.links.github,
+      SITE.links.npm,
+      SITE.links.skillsSh,
+      SITE.links.context7,
+      SITE.links.deepwiki,
+    ],
+  },
+];
+
+if (includeFaq) {
+  graph.push({
+    '@type': 'FAQPage',
+    mainEntity: FAQS.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.a,
+      },
+    })),
+  });
+}
+
+if (breadcrumb.length > 0) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map((b, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: b.name,
+      item: b.item,
+    })),
+  });
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': graph,
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

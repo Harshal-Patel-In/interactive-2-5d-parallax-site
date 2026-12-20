@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CopyCommand from '../components/CopyCommand.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title="Documentation - interactive-2-5d-parallax v4.5.0"
+  description="Installation, CLI scripts, --avoid-box and --report prop splitting, Track A vs Track B dependencies, MCP server setup, and sandbox notes."
+  canonicalPath="/docs"
+  breadcrumb={[
+    { name: 'Home', item: SITE.url },
+    { name: 'Docs', item: `${SITE.url}/docs` },
+  ]}
+>
+  <section class="section-tight">
+    <div class="wrap" style="max-width:900px">
+      <span class="pill">Documentation &middot; v{SITE.version}</span>
+      <h1 style="margin:12px 0 8px;font-size:clamp(1.8rem,3vw,2.4rem);letter-spacing:-.025em">
+        Technical Reference
+      </h1>
+      <p style="margin:0 0 28px;color:var(--mu)">
+        Practical setup, script flags, output tracks, and MCP integration for <code>{SITE.name}</code>.
+        Plain-text LLM mirror available at <a href="/llms-full.txt" style="text-decoration:underline">/llms-full.txt</a>.
+      </p>
+
+      <div class="prose-card">
+        <h2>Installation</h2>
+        <p><strong>skills.sh (Universal Agent Skills CLI):</strong></p>
+        <CopyCommand command={SITE.installCmd} />
+        <p style="margin-top:12px"><strong>Claude Code CLI Marketplace:</strong></p>
+        <CopyCommand command="/plugin marketplace add Harshal-Patel-In/interactive-2-5d-parallax" />
+        <p style="margin-top:12px"><strong>npm / MCP Binary:</strong></p>
+        <CopyCommand command={SITE.mcpCmd} />
+        <p style="margin-top:12px"><strong>Google Antigravity / Gemini CLI:</strong></p>
+        <CopyCommand command="gemini skills install https://github.com/Harshal-Patel-In/interactive-2-5d-parallax --path skills/interactive-2-5d-parallax" />
+      </div>
+
+      <div class="prose-card">
+        <h2>Track A vs. Track B</h2>
+        <ul>
+          <li><strong>Track A (<code>--mode=lite</code>):</strong> Outputs a single self-contained <code>index.html</code> with Three.js. Defaults to <code>esm.sh</code> CDN; pass <code>--vendor-three</code> to copy <code>three.module.min.js</code> locally for offline/air-gapped deployment. No React required.</li>
+          <li><strong>Track B (<code>--mode=r3f</code>):</strong> Scaffolds a React/Vite/R3F studio with GLSL wind/ripple/breath shaders, 8-tap Poisson shadows, Live Studio HUD, and 5s <code>.webm</code> export. Peer dependencies: <code>three</code>, <code>@react-three/fiber</code>, <code>@react-three/drei</code>, <code>@react-three/postprocessing</code>, pinned <code>postprocessing: "6.37.7"</code>, and <code>meshline</code>.</li>
+        </ul>
+      </div>
+
+      <div class="prose-card">
+        <h2>Splitting &amp; Provenance Manifests</h2>
+        <p>
+          When a layer sheet contains crowded props blocking the hero, pass normalized exclusion bounds with <code>--avoid-box</code> and emit an exact JSON manifest with <code>--report</code>:
+        </p>
+        <CopyCommand command="node skills/interactive-2-5d-parallax/scripts/split-components.mjs repack-peripheral ./layers/prop-sheet.png --out ./layers/prop-sheet-clean.png --avoid-box 0.24,0.34,0.72,0.72 --report .parallax/split-report.json" />
+        <p style="margin-top:10px">
+          Each cluster records <code>id</code>, <code>status</code> (<code>kept</code> or <code>removed</code>), <code>areaPx</code>, <code>center</code>, <code>sourceBox</code>, <code>destBox</code>, <code>dx</code>, <code>dy</code>, and <code>scale</code>.
+        </p>
+      </div>
+
+      <div class="prose-card">
+        <h2>Global Install Sandbox Troubleshooting</h2>
+        <p>
+          If running <code>bun</code> or <code>Test-Path</code> inside a restricted terminal sandbox fails with <code>Access is denied</code> on <code>~\.agents\skills\interactive-2-5d-parallax\scripts\</code>, the install is intact &mdash; the sandbox is blocking access outside the project workspace boundary.
+        </p>
+        <ul>
+          <li>Approve running the script command outside the sandbox, or</li>
+          <li>Copy/install the skill directly inside the active project workspace so <code>scripts/</code> lives inside the sandbox boundary.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

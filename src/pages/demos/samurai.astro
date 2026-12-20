@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ParallaxBook from '../../components/ParallaxBook.astro';
+import { SITE } from '../../data/site';
+---
+
+<BaseLayout
+  title="Fig 1: Samurai Sunset (16:9, 5 Layers) - interactive-2-5d-parallax Demo"
+  description="Interactive 16:9 5-layer multiplane parallax diorama demonstrating Wind, Rigid, Light Emitter, and mapped Depth-of-Field masking."
+  canonicalPath="/demos/samurai"
+  breadcrumb={[
+    { name: 'Home', item: SITE.url },
+    { name: 'Samurai 16:9 Demo', item: `${SITE.url}/demos/samurai` },
+  ]}
+>
+  <section class="section-tight">
+    <div class="wrap" style="margin-bottom:20px">
+      <span class="pill">Demo 1 &middot; 16:9 Native &middot; 5 Layers</span>
+      <h1 style="margin:12px 0 8px;font-size:clamp(1.75rem,3vw,2.3rem);letter-spacing:-.025em">
+        Samurai Sunset Parallax Loom
+      </h1>
+      <p style="margin:0;color:var(--mu);max-width:720px">
+        Demonstrates selective optical masking on a landscape layer pack: cloth, blossoms, and hanging lanterns respond to wind pivots while masonry, armor, and blades stay locked at zero warp.
+      </p>
+    </div>
+    <div class="wrap-book">
+      <ParallaxBook initialScene="samurai" initialCamera={false} />
+    </div>
+  </section>
+</BaseLayout>

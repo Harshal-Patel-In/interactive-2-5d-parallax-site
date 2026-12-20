@@ -1,0 +1,464 @@
+{
+  "8": {
+    "sourceFile": "09_prop_drifting_star_charts.png",
+    "outFile": "09_repacked.png",
+    "resolution": [
+      1530,
+      2720
+    ],
+    "avoidBox": [
+      0.24,
+      0.34,
+      0.72,
+      0.72
+    ],
+    "fallbackApplied": false,
+    "cornerSpecks": 1,
+    "totalClusters": 10,
+    "keptClusters": 4,
+    "removedClusters": 6,
+    "clusters": [
+      {
+        "index": 1,
+        "id": 151,
+        "status": "removed",
+        "areaPx": 235945,
+        "center": [
+          0.671,
+          0.461
+        ],
+        "sourceBox": [
+          0.414,
+          0.306,
+          0.88,
+          0.594
+        ],
+        "destBox": null,
+        "sourcePxBox": [
+          634,
+          833,
+          713,
+          784
+        ],
+        "dx": 0,
+        "dy": 0,
+        "scale": 1
+      },
+      {
+        "index": 2,
+        "id": 1,
+        "status": "kept",
+        "areaPx": 224280,
+        "center": [
+          0.7,
+          0.191
+        ],
+        "sourceBox": [
+          0.488,
+          0.048,
+          0.868,
+          0.312
+        ],
+        "destBox": [
+          0.488,
+          0.048,
+          0.868,
+          0.312
+        ],
+        "sourcePxBox": [
+          747,
+          131,
+          582,
+          718
+        ],
+        "dx": 0,
+        "dy": 0,
+        "scale": 1
+      },
+      {
+        "index": 3,
+        "id": 231,
+        "status": "removed",
+        "areaPx": 222972,
+        "center": [
+          0.277,
+          0.555
+        ],
+        "sourceBox": [
+          0.069,
+          0.427,
+          0.535,
+          0.695
+        ],
+        "destBox": null,
+        "sourcePxBox": [
+          105,
+          1161,
+          714,
+          731
+        ],
+        "dx": 0,
+        "dy": 0,
+        "scale": 1
+      },
+      {
+        "index": 4,
+        "id": 423,
+        "status": "removed",
+        "areaPx": 215635,
+        "center": [
+          0.305,
+          0.818
+        ],
+        "sourceBox": [
+          0.091,
+          0.704,
+          0.553,
+          0.919
+        ],
+        "destBox": null,
+        "sourcePxBox": [
+          139,
+          1916,
+          708,
+          584
+        ],
+        "dx": 0,
+        "dy": 0,
+        "scale": 1
+      },
+      {
+        "index": 5,
+        "id": 2,
+        "status": "kept",
+        "areaPx": 173562,
+        "center": [
+          0.278,
+          0.186
+        ],
+        "sourceBox": [
+          0.093,
+          0.079,
+          0.493,
+          0.328
+        ],
+        "destBox": [
+          0.093,
+          0.079,
+          0.493,
+          0.328
+        ],
+        "sourcePxBox": [
+          143,
+          214,
+          612,
+          679
+        ],
+        "dx": 0,
+        "dy": 0,
+        "scale": 1
+      },
+      {
+        "index": 6,
+        "id": 359,
+        "status": "removed",
+        "areaPx": 171658,
+        "center": [
+          0.7,
+          0.725
+        ],
+        "sourceBox": [
+          0.463,
+          0.61,
+          0.862,
+          0.81
+        ],
+        "destBox": null,
+        "sourcePxBox": [
+          708,
+          1660,
+          612,
+          545
+        ],
+        "dx": 0,
+        "dy": 0,
+        "scale": 1
+      },
+      {
+        "index": 7,
+        "id": 148,
+        "status": "removed",
+        "areaPx": 131387,
+        "center": [
+          0.373,
+          0.36
+        ],
+        "sourceBox": [
+          0.192,
+          0.275,
+          0.569,
+          0.44
+        ],
+        "destBox": null,
+        "sourcePxBox": [
+          293,
+          749,
+          578,
+          449
+        ],
+        "dx": 0,
+        "dy": 0,
+        "scale": 1
+      },
+      {
+        "index": 8,
+        "id": 487,
+        "status": "kept",
+        "areaPx": 87159,
+        "center": [
+          0.699,
+          0.886
+        ],
+        "sourceBox": [
+          0.563,
+          0.832,
+          0.84,
+          0.943
+        ],
+        "destBox": [
+          0.563,
+          0.832,
+          0.84,
+          0.943
+        ],
+        "sourcePxBox": [
+          861,
+          2262,
+          425,
+          304
+        ],
+        "dx": 0,
+        "dy": 0,
+        "scale": 1
+      },
+      {
+        "index": 9,
+        "id": 375,
+        "status": "removed",
+        "areaPx": 33666,
+        "center": [
+          0.508,
+          0.672
+        ],
+        "sourceBox": [
+          0.394,
+          0.629,
+          0.624,
+          0.717
+        ],
+        "destBox": null,
+        "sourcePxBox": [
+          603,
+          1712,
+          352,
+          239
+        ],
+        "dx": 0,
+        "dy": 0,
+        "scale": 1
+      },
+      {
+        "index": 10,
+        "id": 317,
+        "status": "kept",
+        "areaPx": 7774,
+        "center": [
+          0.789,
+          0.567
+        ],
+        "sourceBox": [
+          0.734,
+          0.522,
+          0.82,
+          0.588
+        ],
+        "destBox": [
+          0.734,
+          0.522,
+          0.82,
+          0.588
+        ],
+        "sourcePxBox": [
+          1123,
+          1421,
+          132,
+          179
+        ],
+        "dx": 0,
+        "dy": 0,
+        "scale": 1
+      }
+    ]
+  },
+  "9": {
+    "sourceFile": "10_prop_containment_field_orbs.png",
+    "outFile": "10_repacked.png",
+    "resolution": [
+      1530,
+      2720
+    ],
+    "avoidBox": [
+      0.24,
+      0.34,
+      0.72,
+      0.72
+    ],
+    "fallbackApplied": false,
+    "cornerSpecks": 1,
+    "totalClusters": 5,
+    "keptClusters": 2,
+    "removedClusters": 3,
+    "clusters": [
+      {
+        "index": 1,
+        "id": 37,
+        "status": "removed",
+        "areaPx": 528910,
+        "center": [
+          0.662,
+          0.528
+        ],
+        "sourceBox": [
+          0.39,
+          0.376,
+          0.932,
+          0.68
+        ],
+        "destBox": null,
+        "sourcePxBox": [
+          597,
+          1023,
+          830,
+          827
+        ],
+        "dx": 0,
+        "dy": 0,
+        "scale": 1
+      },
+      {
+        "index": 2,
+        "id": 1,
+        "status": "kept",
+        "areaPx": 319056,
+        "center": [
+          0.641,
+          0.172
+        ],
+        "sourceBox": [
+          0.43,
+          0.053,
+          0.852,
+          0.29
+        ],
+        "destBox": [
+          0.43,
+          0.053,
+          0.852,
+          0.29
+        ],
+        "sourcePxBox": [
+          658,
+          145,
+          646,
+          646
+        ],
+        "dx": 0,
+        "dy": 0,
+        "scale": 1
+      },
+      {
+        "index": 3,
+        "id": 61,
+        "status": "removed",
+        "areaPx": 221057,
+        "center": [
+          0.248,
+          0.698
+        ],
+        "sourceBox": [
+          0.075,
+          0.599,
+          0.422,
+          0.796
+        ],
+        "destBox": null,
+        "sourcePxBox": [
+          115,
+          1630,
+          531,
+          537
+        ],
+        "dx": 0,
+        "dy": 0,
+        "scale": 1
+      },
+      {
+        "index": 4,
+        "id": 22,
+        "status": "removed",
+        "areaPx": 173988,
+        "center": [
+          0.268,
+          0.339
+        ],
+        "sourceBox": [
+          0.113,
+          0.252,
+          0.424,
+          0.427
+        ],
+        "destBox": null,
+        "sourcePxBox": [
+          173,
+          685,
+          476,
+          477
+        ],
+        "dx": 0,
+        "dy": 0,
+        "scale": 1
+      },
+      {
+        "index": 5,
+        "id": 74,
+        "status": "kept",
+        "areaPx": 151279,
+        "center": [
+          0.588,
+          0.863
+        ],
+        "sourceBox": [
+          0.444,
+          0.782,
+          0.732,
+          0.945
+        ],
+        "destBox": [
+          0.444,
+          0.782,
+          0.732,
+          0.945
+        ],
+        "sourcePxBox": [
+          679,
+          2126,
+          442,
+          445
+        ],
+        "dx": 0,
+        "dy": 0,
+        "scale": 1
+      }
+    ]
+  }
+}

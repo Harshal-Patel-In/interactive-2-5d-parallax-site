@@ -1,0 +1,35 @@
+---
+interface Props {
+  command: string;
+  label?: string;
+}
+const { command, label = 'Copy' } = Astro.props;
+---
+
+<div class="copy-cmd">
+  <code>{command}</code>
+  <button type="button" class="copy-btn" data-copy={command} aria-label={`Copy command: ${command}`}>
+    {label}
+  </button>
+</div>
+
+<script is:inline>
+  if (!window.__parallaxCopyWired) {
+    window.__parallaxCopyWired = true;
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-copy]');
+      if (!btn) return;
+      const text = btn.getAttribute('data-copy');
+      if (!text || !navigator.clipboard) return;
+      navigator.clipboard.writeText(text).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = 'Copied';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = prev;
+          btn.classList.remove('copied');
+        }, 1600);
+      }).catch(() => {});
+    });
+  }
+</script>

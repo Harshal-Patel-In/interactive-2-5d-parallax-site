@@ -1,0 +1,2063 @@
+---
+interface Props {
+  initialScene?: 'samurai' | 'astral' | 'manga';
+  initialCamera?: boolean;
+}
+const { initialScene = 'samurai', initialCamera = false } = Astro.props;
+---
+
+<div class="book-wrap" id="book-wrap" data-init-scene={initialScene} data-init-camera={initialCamera ? '1' : '0'}>
+  <button type="button" class="page-nav prev" id="btn-prev-page" aria-label="Previous example" title="Previous example (PgUp / [)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <button type="button" class="page-nav next" id="btn-next-page" aria-label="Next example" title="Next example (PgDn / ])">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+
+  <main class="card" id="book-card">
+    <header>
+      <h1><span id="fig-num">Fig 1</span><span id="fig-title">The parallax loom</span><span class="page-pill" id="page-pill">Page 1 / 3 · 16:9</span></h1>
+      <div class="head-nav" aria-label="Page navigation">
+        <button type="button" id="btn-prev-inline" aria-label="Previous example">&larr; Prev</button>
+        <button type="button" id="btn-next-inline" aria-label="Next example">Next &rarr;</button>
+      </div>
+      <p id="sub">Move or tilt over the machine. Click the red eye to step into the actual camera view.</p>
+    </header>
+    <div class="stage">
+      <svg id="fig" viewBox="0 0 1000 660" role="img" aria-label="Isometric parallax loom: interactive multi-layer 2.5D diorama"></svg>
+    </div>
+
+    <!-- Unified Cohesive Control Bar -->
+    <div class="deck-bar" id="controls-hud" aria-label="Controls and Mask Filters">
+      <div class="deck-grp" id="grp-view">
+        <div class="seg" role="group" aria-label="View mode">
+          <button type="button" id="hud-loom" aria-pressed="true">Loom</button>
+          <button type="button" class="accent" id="hud-cam" aria-pressed="false">Camera</button>
+        </div>
+        <div class="seg" id="grp-stack" role="group" aria-label="Plate stack">
+          <button type="button" data-stack="sep" aria-pressed="true">Separated</button>
+          <button type="button" data-stack="tog" aria-pressed="false">Stacked</button>
+        </div>
+        <div class="seg" id="grp-framing" role="group" aria-label="Viewport framing mode" hidden>
+          <button type="button" class="m-fr" data-framing="contain-blur" aria-pressed="true" title="9:16 lens centered with blurred wings">Cinema Fit</button>
+          <button type="button" class="m-fr" data-framing="smart-crop" aria-pressed="false" title="16:9 width-fill locked to Hero Telescope + vertical smart pan">Smart Pan</button>
+          <button type="button" class="m-fr" data-framing="wide-stage" aria-pressed="false" title="Full-bleed rift sky + panoramic cutout spread">Wide Stage</button>
+        </div>
+        <div class="deck-sep"></div>
+        <div class="deck-grp" role="group" aria-label="Effect toggles">
+          <button type="button" class="chip-btn fx-wind" id="btn-wind" aria-pressed="true" title="Toggle Wind &amp; Zero-G Float (W)"><i class="dot" style="background:var(--em)"></i>Wind</button>
+          <button type="button" class="chip-btn fx-light" id="btn-light" aria-pressed="true" title="Toggle Light Emitters (L)"><i class="dot" style="background:var(--am)"></i>Light</button>
+          <button type="button" class="chip-btn fx-dof" id="btn-dof" aria-pressed="true" title="Toggle Depth-of-Field Bokeh (B)"><i class="dot" style="background:var(--co)"></i>DoF</button>
+        </div>
+      </div>
+
+      <div class="deck-grp">
+        <span class="deck-lbl">Masks</span>
+        <div class="seg" id="grp-masks" role="group" aria-label="Filter layers by mask type">
+          <button type="button" data-mask="none" aria-pressed="true">Off</button>
+          <button type="button" data-mask="all" aria-pressed="false">All</button>
+          <button type="button" class="m-wind" data-mask="wind" aria-pressed="false" title="Show only wind-masked layers (1)">Wind</button>
+          <button type="button" class="m-rigid" data-mask="rigid" aria-pressed="false" title="Show only rigid-guarded layers (2)">Rigid</button>
+          <button type="button" class="m-light" data-mask="light" aria-pressed="false" title="Show only light emitter layers (3)">Light</button>
+          <button type="button" class="m-dof" data-mask="dof" aria-pressed="false" title="Inspect Depth-of-Field focus bands (4)">DoF</button>
+          <button type="button" class="m-split" data-mask="split" aria-pressed="false" title="Inspect Cohesive Prop Splitting cutouts (5)">Split</button>
+          <button type="button" class="m-frame" data-mask="frame" aria-pressed="false" title="Inspect Cross-Aspect Viewport Framing geometry (6)">Frame</button>
+        </div>
+        <button type="button" class="chip-btn" id="btn-studio" aria-pressed="false" aria-expanded="false" title="Expand Optics, Mood &amp; Layer Matrix (H)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          Controls
+        </button>
+        <button type="button" class="chip-btn" id="btn-fullscreen" aria-pressed="false" title="Expand live stage to fullscreen (G)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          Fullscreen
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Mask Info & Layer Filter Inspector -->
+    <section class="mask-info" id="mask-info" aria-live="polite" data-kind="none">
+      <div class="mask-head">
+        <div class="mask-title">
+          <span class="dot" id="mask-dot"></span>
+          <span id="mask-title-txt">Mask Inspector</span>
+          <span class="mask-count" id="mask-count"></span>
+        </div>
+        <div class="deck-grp">
+          <span class="mask-excluded" id="mask-excluded"></span>
+          <button type="button" class="chip-btn" id="btn-mask-clear" style="padding:3px 10px;font-size:11.5px">Clear Filter</button>
+        </div>
+      </div>
+      <p class="mask-desc" id="mask-desc"></p>
+      <div class="mask-chips" id="mask-chips"></div>
+    </section>
+
+    <!-- Inline Docked Controls & Layer Matrix Drawer -->
+    <section class="studio-tray" id="hud-drawer" aria-label="Studio Optics and Layer Matrix">
+      <div class="tray-top">
+        <div class="tray-presets">
+          <div class="deck-grp">
+            <span class="deck-lbl">Depth</span>
+            <div class="seg" role="group" aria-label="Parallax depth preset">
+              <button type="button" data-dp="0.55" aria-pressed="false">Low</button>
+              <button type="button" data-dp="1" aria-pressed="true">Med</button>
+              <button type="button" data-dp="1.5" aria-pressed="false">High</button>
+            </div>
+          </div>
+          <div class="deck-grp">
+            <span class="deck-lbl">Mood</span>
+            <div class="seg" id="rm" role="group" aria-label="Color mood"></div>
+          </div>
+          <div class="deck-grp" id="tray-framing-grp" hidden>
+            <span class="deck-lbl">Framing</span>
+            <div class="seg" role="group" aria-label="Cross-aspect framing preset">
+              <button type="button" class="m-fr" data-framing="contain-blur" aria-pressed="true">Cinema Fit</button>
+              <button type="button" class="m-fr" data-framing="smart-crop" aria-pressed="false">Smart Pan</button>
+              <button type="button" class="m-fr" data-framing="wide-stage" aria-pressed="false">Wide Stage</button>
+            </div>
+          </div>
+        </div>
+        <div class="deck-grp">
+          <button type="button" class="chip-btn" id="btn-focus-mode" aria-pressed="false">Auto DoF</button>
+          <button type="button" class="chip-btn" id="btn-reset-hud">Reset Defaults</button>
+        </div>
+      </div>
+      <div class="tray-grid">
+        <div class="tray-col">
+          <h2>Optics &amp; Shader Controls</h2>
+          <div class="sl-row"><span>Parallax Scale</span><input id="sl-depth" type="range" min="0.4" max="1.8" step="0.05" value="1"><span class="sl-val" id="val-depth">1.00x</span></div>
+          <div class="sl-row"><span>Wind / Zero-G</span><input id="sl-wind" type="range" min="0" max="2" step="0.05" value="1"><span class="sl-val" id="val-wind">1.00x</span></div>
+          <div class="sl-row"><span>Light Emitters</span><input id="sl-light" type="range" min="0" max="2" step="0.05" value="1"><span class="sl-val" id="val-light">1.00x</span></div>
+          <div class="sl-row"><span>Bokeh Scale</span><input id="sl-bokeh" type="range" min="0" max="7.5" step="0.1" value="5.4"><span class="sl-val" id="val-bokeh">5.4 px</span></div>
+          <div class="sl-row"><span>Focal Z Lock</span><input id="sl-focus" type="range" min="0" max="50" step="0.5" value="50"><span class="sl-val" id="val-focus">Auto</span></div>
+        </div>
+        <div class="tray-col">
+          <h2>Layers &amp; Applied Masks</h2>
+          <div class="l-list" id="pane-layers"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div id="out" aria-live="polite"></div>
+      <div class="foot-meta">
+        <div class="kbd-hint" id="kbd-hint">Keys: <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> tilt &middot; <kbd>[</kbd><kbd>]</kbd> flip page &middot; <kbd>C</kbd> camera &middot; <kbd>W</kbd> wind &middot; <kbd>L</kbd> light &middot; <kbd>1</kbd>–<kbd>4</kbd> masks &middot; <kbd>H</kbd> controls &middot; <kbd>Space</kbd> stack</div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Minimal floating bar shown only in Fullscreen Stage Mode (inside #book-wrap so native Fullscreen API renders it!) -->
+  <div class="fs-bar" id="fs-bar" role="toolbar" aria-label="Fullscreen controls">
+    <button type="button" id="fs-prev" aria-label="Previous example">&larr;</button>
+    <span class="fs-lbl" id="fs-label">Fig 1 · Loom</span>
+    <button type="button" id="fs-cam-toggle">Camera</button>
+    <div id="fs-framing" style="display:inline-flex;align-items:center;gap:4px" hidden>
+      <span class="fs-sep"></span>
+      <button type="button" data-framing="contain-blur" aria-pressed="true">Cinema Fit</button>
+      <button type="button" data-framing="smart-crop" aria-pressed="false">Smart Pan</button>
+      <button type="button" data-framing="wide-stage" aria-pressed="false">Wide Stage</button>
+    </div>
+    <button type="button" id="fs-next" aria-label="Next example">&rarr;</button>
+    <span class="fs-sep"></span>
+    <button type="button" id="fs-exit">Exit (Esc)</button>
+  </div>
+</div>
+
+<style is:global>
+
+[hidden]{display:none!important}
+.book-wrap{position:relative;width:min(1080px,100%);perspective:2400px}
+.card{position:relative;width:100%;background:var(--card);border:1px solid var(--ln);border-radius:18px;box-shadow:0 30px 60px -30px #1d242b55;overflow:hidden;transform-style:preserve-3d}
+#book-card > header{display:flex;justify-content:space-between;gap:14px 20px;align-items:baseline;padding:18px 24px 6px;flex-wrap:wrap}
+#book-card h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#book-card h1 span#fig-num{color:var(--mu);font-weight:500}
+.page-pill{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:#fff;border:1px solid var(--ln);color:var(--mu);vertical-align:middle}
+#book-card > header p{margin:0;color:var(--mu);font-size:14px}
+.stage{position:relative;user-select:none;-webkit-user-select:none}
+svg#fig{display:block;width:100%;height:auto;max-height:68vh;touch-action:none}
+.plate{cursor:pointer}
+.plate:focus{outline:none}
+.eye-btn{cursor:pointer}
+.eye-btn:focus{outline:none}
+.eye-btn:hover .eye-ring{opacity:.95}
+.cam-exit{cursor:pointer}
+.cam-exit:hover rect{fill:#28313b}
+/* Border Page-Turn Navigation Arrows — cleanly outside .card & vertically centered on .stage */
+.page-nav{position:absolute;top:310px;transform:translateY(-50%);z-index:60;width:44px;height:76px;border-radius:999px;background:#fff;border:1px solid var(--ln);color:var(--ink);box-shadow:0 10px 24px -6px rgba(29,36,43,.20);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .18s,background .18s,border-color .18s,box-shadow .18s,opacity .18s}
+.page-nav.prev{left:-58px}
+.page-nav.next{right:-58px}
+.head-nav{display:none;align-items:center;gap:6px;margin-left:auto}
+.head-nav button{font:inherit;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--ln);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.head-nav button:hover:not(:disabled){border-color:var(--ink)}
+.head-nav button:disabled{opacity:.38;cursor:default}
+.page-nav:hover:not(:disabled){border-color:var(--ink);background:#fff;box-shadow:0 14px 28px -6px rgba(29,36,43,.32);transform:translateY(-50%) scale(1.06)}
+.page-nav:active:not(:disabled){transform:translateY(-50%) scale(.97)}
+.page-nav:disabled{opacity:.32;cursor:default;box-shadow:none;background:var(--surf)}
+/* 3D Two-Phase Book Page-Turn Animation (zero viewport overflow) */
+.book-wrap.turning{overflow:visible}
+.flip-leaf{position:absolute;inset:0;z-index:80;pointer-events:none;border-radius:18px;overflow:hidden;transform-style:preserve-3d;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--ln);box-shadow:0 24px 48px rgba(29,36,43,.28)}
+.flip-leaf::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(29,36,43,.18),transparent 22%,rgba(255,255,255,.28) 52%,rgba(29,36,43,.16));opacity:0;animation:leafSheen .34s ease-in forwards}
+.flip-leaf.fwd-out{animation:bookOutFwd .34s cubic-bezier(.45,.05,.72,.45) forwards}
+.flip-leaf.back-out{animation:bookOutBack .34s cubic-bezier(.45,.05,.72,.45) forwards}
+.card.turn-in-fwd{animation:bookInFwd .36s cubic-bezier(.22,.62,.36,1) forwards}
+.card.turn-in-back{animation:bookInBack .36s cubic-bezier(.22,.62,.36,1) forwards}
+@keyframes bookOutFwd{
+  0%{transform:rotateY(0deg) scale(1);filter:brightness(1)}
+  100%{transform:rotateY(-88deg) scale(.94);filter:brightness(.82)}
+}
+@keyframes bookOutBack{
+  0%{transform:rotateY(0deg) scale(1);filter:brightness(1)}
+  100%{transform:rotateY(88deg) scale(.94);filter:brightness(.82)}
+}
+@keyframes bookInFwd{
+  0%{transform:rotateY(88deg) scale(.94);filter:brightness(.82)}
+  100%{transform:rotateY(0deg) scale(1);filter:brightness(1)}
+}
+@keyframes bookInBack{
+  0%{transform:rotateY(-88deg) scale(.94);filter:brightness(.82)}
+  100%{transform:rotateY(0deg) scale(1);filter:brightness(1)}
+}
+@keyframes leafSheen{
+  0%{opacity:0}
+  100%{opacity:1}
+}
+/* Unified Light Studio Control Deck */
+.deck-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:10px 24px;background:var(--surf);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.deck-grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.deck-lbl{font-size:11.5px;font-weight:600;color:var(--mu);letter-spacing:.02em;margin-right:2px}
+.deck-sep{width:1px;height:20px;background:var(--ln);flex-shrink:0}
+.seg{display:inline-flex;align-items:center;gap:2px;background:#e3e8ed;border:1px solid var(--ln);border-radius:999px;padding:2px}
+.seg button,.chip-btn{font:inherit;font-size:12.5px;font-weight:500;border:1px solid transparent;border-radius:999px;padding:4px 11px;background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
+.seg button:hover,.chip-btn:hover{background:rgba(255,255,255,.65)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:600;box-shadow:0 1px 2px rgba(29,36,43,.16)}
+.seg button.accent[aria-pressed=true]{background:var(--vm);color:#fff}
+.seg button.m-wind[aria-pressed=true]{background:var(--em);color:#fff}
+.seg button.m-rigid[aria-pressed=true]{background:var(--vm);color:#fff}
+.seg button.m-light[aria-pressed=true]{background:var(--am);color:#fff}
+.seg button.m-dof[aria-pressed=true]{background:var(--co);color:#fff}
+.seg button.m-split[aria-pressed=true]{background:var(--vi);color:#fff}
+.seg button.m-frame[aria-pressed=true]{background:var(--cy);color:#fff}
+.seg button.m-fr[aria-pressed=true]{background:var(--ink);color:#fff}
+.chip-btn{background:#fff;border-color:var(--ln)}
+.chip-btn:hover{border-color:var(--ink);background:#fff}
+.chip-btn[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+.chip-btn.fx-wind[aria-pressed=true]{background:#ecfdf3;color:#15803d;border-color:#86efac}
+.chip-btn.fx-light[aria-pressed=true]{background:#fffbeb;color:#b45309;border-color:#fcd34d}
+.chip-btn.fx-dof[aria-pressed=true]{background:#eff6ff;color:#1d4ed8;border-color:#93c5fd}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex-shrink:0}
+/* Mask Info & Filter Inspector Banner */
+.mask-info{display:none;flex-direction:column;gap:8px;padding:12px 24px;background:#fff;border-bottom:1px solid var(--ln);border-left:4px solid var(--ink)}
+.mask-info.open{display:flex}
+.mask-info[data-kind=wind]{border-left-color:var(--em)}
+.mask-info[data-kind=rigid]{border-left-color:var(--vm)}
+.mask-info[data-kind=light]{border-left-color:var(--am)}
+.mask-info[data-kind=dof]{border-left-color:var(--co)}
+.mask-info[data-kind=split]{border-left-color:var(--vi)}
+.mask-info[data-kind=frame]{border-left-color:var(--cy)}
+.mask-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mask-title{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700}
+.mask-count{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:#eef1f4;color:var(--ink);border:1px solid var(--ln)}
+.mask-desc{margin:0;font-size:13px;color:var(--mu)}
+.mask-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mask-chips[data-kind=dof]{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:6px}
+.mask-chip{font:inherit;font-size:12px;padding:5px 10px;border-radius:8px;background:var(--surf);border:1px solid var(--ln);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:border-color .15s,background .15s}
+.mask-chips[data-kind=dof] .mask-chip{flex-direction:column;align-items:flex-start;gap:2px;width:100%;white-space:nowrap;overflow:hidden}
+.mask-chips[data-kind=dof] .mask-chip b{display:flex;justify-content:space-between;width:100%}
+.mask-chip:hover{border-color:var(--ink);background:#fff}
+.mask-chip.sel{border-color:var(--vm);background:var(--vm-soft)}
+.mask-chip b{font-weight:700}
+.mask-chip span{color:var(--mu);font-size:11.5px}
+.mask-excluded{font-size:11.5px;color:var(--mu)}
+.split-compare-ui{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%}
+.split-tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.split-mini-pair{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--ln)}
+.split-thumb{display:flex;flex-direction:column;align-items:center;gap:3px}
+.split-thumb svg{width:54px;height:96px;border-radius:6px;background:#181c30;border:1px solid #334155;display:block}
+.split-thumb span{font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--mu)}
+.split-thumb.after span{color:#15803d}
+.split-thumb.before span{color:#6d28d9}
+/* Expandable Inline Studio Tray */
+.studio-tray{display:none;flex-direction:column;gap:14px;padding:16px 24px;background:#f3f6f8;border-bottom:1px solid var(--ln)}
+.studio-tray.open{display:flex}
+.tray-top{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--ln)}
+.tray-presets{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.tray-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px 32px;align-items:start}
+.tray-col h2{margin:0 0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+.sl-row{display:grid;grid-template-columns:112px 1fr 48px;align-items:center;gap:10px;font-size:12.5px;margin-bottom:7px}
+.sl-row input[type=range]{width:100%;accent-color:var(--vm);cursor:pointer;height:4px;margin:0}
+.sl-val{text-align:right;font-weight:600;color:var(--ink);font-size:12px}
+.l-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;padding-right:4px}
+.l-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:#fff;border:1px solid var(--ln);cursor:pointer;transition:border-color .15s,opacity .15s}
+.l-row:hover{border-color:var(--ink)}
+.l-row.sel{border-color:var(--vm);background:#fff7f5}
+.l-row.dim{opacity:.48}
+.l-meta{display:flex;flex-direction:column;gap:1px;min-width:0}
+.l-meta b{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l-meta span{font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l-badges{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.badge{font:inherit;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;border:1px solid var(--ln);background:var(--surf);color:var(--mu);cursor:pointer}
+.badge.wind{background:#ecfdf3;color:#15803d;border-color:#bbf7d0}
+.badge.rigid{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.badge.light{background:#fffbeb;color:#b45309;border-color:#fde68a}
+.badge.split{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe}
+.badge.vis{background:#fff;color:var(--ink);padding:2px 8px}
+#book-card > footer{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);gap:14px 32px;padding:14px 28px 20px;align-items:center}
+#out b{display:block;font-size:16.5px;font-weight:700;margin-bottom:2px}
+#out p{margin:0;color:var(--mu);font-size:14px}
+#out p+p{margin-top:3px}
+#out em{font-style:normal;color:var(--ink);font-weight:600}
+.foot-meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right}
+.kbd-hint{font-size:12px;color:var(--mu);line-height:1.7}
+.kbd-hint kbd{font:inherit;font-size:11px;padding:1px 5px;border:1px solid var(--ln);border-radius:4px;background:#f7f9fa;color:var(--ink)}
+:focus-visible{outline:2px solid var(--vm);outline-offset:2px}
+/* Distraction-Free Fullscreen Stage Mode (keeps floating book card untouched by default) */
+.fs-bar{display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:95;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:rgba(17,23,31,.76);color:#fff;border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 16px 36px -8px rgba(0,0,0,.45);white-space:nowrap}
+.fs-bar button{font:inherit;font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 10px;background:rgba(255,255,255,.10);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:background .15s,border-color .15s}
+.fs-bar button:hover:not(:disabled){background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.45)}
+.fs-bar button:disabled{opacity:.35;cursor:default}
+.fs-bar button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+.fs-bar .fs-lbl{font-size:12px;font-weight:600;color:rgba(255,255,255,.88);padding:0 4px}
+.fs-bar .fs-sep{width:1px;height:16px;background:rgba(255,255,255,.22)}
+body.pb-is-fs{padding:0;overflow:hidden;background:#11171f}
+body.pb-is-fs.fs-astral{background:#272741}
+body.pb-is-fs.fs-loom{background:#eef1f4}
+body.pb-is-fs .book-wrap{width:100vw;height:100dvh;max-width:none;perspective:none}
+body.pb-is-fs .card{height:100%;border:none;border-radius:0;box-shadow:none;background:transparent}
+body.pb-is-fs header,body.pb-is-fs .deck-bar,body.pb-is-fs .mask-info,body.pb-is-fs .studio-tray,body.pb-is-fs footer,body.pb-is-fs .page-nav{display:none!important}
+body.pb-is-fs .stage{width:100vw;height:100dvh;display:flex;align-items:center;justify-content:center}
+body.pb-is-fs svg#fig{width:100%;height:100%;max-height:100dvh}
+body.pb-is-fs .fs-bar{display:flex}
+@media(max-width:1160px){
+  .page-nav{display:none}
+  .head-nav{display:inline-flex}
+}
+@media(max-width:860px){
+  .tray-grid{grid-template-columns:1fr}
+  #book-card > footer{grid-template-columns:1fr}
+  .foot-meta{align-items:flex-start;text-align:left}
+}
+@media(max-width:760px){
+  #book-card > header{padding:14px 14px 6px}
+  #book-card > header h1{font-size:15.5px;flex-wrap:wrap;gap:6px}
+  .deck-bar,.mask-info,.studio-tray{padding:10px 12px}
+  .deck-bar,.deck-grp{flex-wrap:wrap;gap:6px}
+  .seg{flex-wrap:wrap;max-width:100%}
+  .seg button{padding:5px 8px;font-size:11.5px}
+  .deck-sep{display:none}
+  #book-card > footer{padding:12px 14px 16px}
+  .kbd-hint{display:none}
+  .page-nav{width:36px;height:56px}
+  .fs-bar{max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
+}
+
+body.pb-is-fs { overflow: hidden; }
+body.pb-is-fs .book-wrap { position: fixed !important; inset: 0 !important; z-index: 999 !important; width: 100vw !important; height: 100dvh !important; max-width: none !important; margin: 0 !important; background: #11171f; perspective: none !important; }
+body.pb-is-fs.fs-astral .book-wrap { background: #272741; }
+body.pb-is-fs.fs-loom .book-wrap { background: #eef1f4; }
+.book-wrap { margin-inline: auto; }
+body.pb-is-fs .card { height: 100% !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; }
+body.pb-is-fs #book-card > header, body.pb-is-fs .deck-bar, body.pb-is-fs .mask-info, body.pb-is-fs .studio-tray, body.pb-is-fs #book-card > footer, body.pb-is-fs .page-nav { display: none !important; }
+body.pb-is-fs .stage { width: 100vw !important; height: 100dvh !important; display: flex; align-items: center; justify-content: center; }
+body.pb-is-fs svg#fig { width: 100% !important; height: 100% !important; max-height: 100dvh !important; }
+body.pb-is-fs .fs-bar { display: flex !important; z-index: 1005 !important; }
+.book-wrap svg#fig { background: transparent; }
+
+</style>
+
+<script is:inline>
+(function(){
+
+const T_SAMURAI=[0,1,2,3,4].map(i=>"/demos/samurai/layer_"+i+".webp");
+const T_ASTRAL=[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>"/demos/astral/layer_"+i+".webp");
+const T_ASTRAL_RAW=["/demos/astral/raw_0.webp","/demos/astral/raw_1.webp"];
+const SPLIT_REPORTS={"8":{"sourceFile":"09_prop_drifting_star_charts.png","outFile":"09_repacked.png","resolution":[1530,2720],"avoidBox":[0.24,0.34,0.72,0.72],"fallbackApplied":false,"cornerSpecks":1,"totalClusters":10,"keptClusters":4,"removedClusters":6,"clusters":[{"index":1,"id":151,"status":"removed","areaPx":235945,"center":[0.671,0.461],"sourceBox":[0.414,0.306,0.88,0.594],"destBox":null,"sourcePxBox":[634,833,713,784],"dx":0,"dy":0,"scale":1},{"index":2,"id":1,"status":"kept","areaPx":224280,"center":[0.7,0.191],"sourceBox":[0.488,0.048,0.868,0.312],"destBox":[0.488,0.048,0.868,0.312],"sourcePxBox":[747,131,582,718],"dx":0,"dy":0,"scale":1},{"index":3,"id":231,"status":"removed","areaPx":222972,"center":[0.277,0.555],"sourceBox":[0.069,0.427,0.535,0.695],"destBox":null,"sourcePxBox":[105,1161,714,731],"dx":0,"dy":0,"scale":1},{"index":4,"id":423,"status":"removed","areaPx":215635,"center":[0.305,0.818],"sourceBox":[0.091,0.704,0.553,0.919],"destBox":null,"sourcePxBox":[139,1916,708,584],"dx":0,"dy":0,"scale":1},{"index":5,"id":2,"status":"kept","areaPx":173562,"center":[0.278,0.186],"sourceBox":[0.093,0.079,0.493,0.328],"destBox":[0.093,0.079,0.493,0.328],"sourcePxBox":[143,214,612,679],"dx":0,"dy":0,"scale":1},{"index":6,"id":359,"status":"removed","areaPx":171658,"center":[0.7,0.725],"sourceBox":[0.463,0.61,0.862,0.81],"destBox":null,"sourcePxBox":[708,1660,612,545],"dx":0,"dy":0,"scale":1},{"index":7,"id":148,"status":"removed","areaPx":131387,"center":[0.373,0.36],"sourceBox":[0.192,0.275,0.569,0.44],"destBox":null,"sourcePxBox":[293,749,578,449],"dx":0,"dy":0,"scale":1},{"index":8,"id":487,"status":"kept","areaPx":87159,"center":[0.699,0.886],"sourceBox":[0.563,0.832,0.84,0.943],"destBox":[0.563,0.832,0.84,0.943],"sourcePxBox":[861,2262,425,304],"dx":0,"dy":0,"scale":1},{"index":9,"id":375,"status":"removed","areaPx":33666,"center":[0.508,0.672],"sourceBox":[0.394,0.629,0.624,0.717],"destBox":null,"sourcePxBox":[603,1712,352,239],"dx":0,"dy":0,"scale":1},{"index":10,"id":317,"status":"kept","areaPx":7774,"center":[0.789,0.567],"sourceBox":[0.734,0.522,0.82,0.588],"destBox":[0.734,0.522,0.82,0.588],"sourcePxBox":[1123,1421,132,179],"dx":0,"dy":0,"scale":1}]},"9":{"sourceFile":"10_prop_containment_field_orbs.png","outFile":"10_repacked.png","resolution":[1530,2720],"avoidBox":[0.24,0.34,0.72,0.72],"fallbackApplied":false,"cornerSpecks":1,"totalClusters":5,"keptClusters":2,"removedClusters":3,"clusters":[{"index":1,"id":37,"status":"removed","areaPx":528910,"center":[0.662,0.528],"sourceBox":[0.39,0.376,0.932,0.68],"destBox":null,"sourcePxBox":[597,1023,830,827],"dx":0,"dy":0,"scale":1},{"index":2,"id":1,"status":"kept","areaPx":319056,"center":[0.641,0.172],"sourceBox":[0.43,0.053,0.852,0.29],"destBox":[0.43,0.053,0.852,0.29],"sourcePxBox":[658,145,646,646],"dx":0,"dy":0,"scale":1},{"index":3,"id":61,"status":"removed","areaPx":221057,"center":[0.248,0.698],"sourceBox":[0.075,0.599,0.422,0.796],"destBox":null,"sourcePxBox":[115,1630,531,537],"dx":0,"dy":0,"scale":1},{"index":4,"id":22,"status":"removed","areaPx":173988,"center":[0.268,0.339],"sourceBox":[0.113,0.252,0.424,0.427],"destBox":null,"sourcePxBox":[173,685,476,477],"dx":0,"dy":0,"scale":1},{"index":5,"id":74,"status":"kept","areaPx":151279,"center":[0.588,0.863],"sourceBox":[0.444,0.782,0.732,0.945],"destBox":[0.444,0.782,0.732,0.945],"sourcePxBox":[679,2126,442,445],"dx":0,"dy":0,"scale":1}]}};
+
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
+const pts=a=>a.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+const U=[.866,.5],V=[-.866,.5];
+const Wc=964,Hc=Wc*9/16,Xc=(1000-Wc)/2,Yc=10,VbCam=Hc+22;
+const svg=$("#fig");
+const rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+// Wind clip polygons for Scene 0 (Samurai Sunset, 1280x720 plate coordinates)
+const SAM_WIND2={
+  norenLeft:"M868,354 L995,354 L995,394 L868,394 Z",
+  norenRight:"M1002,354 L1034,354 L1034,388 L1002,388 Z"
+};
+const SAM_WIND3={
+  topBlossom:"M238,0 L740,0 L732,165 L615,186 L505,156 L422,122 L310,86 L238,74 Z",
+  lowBlossom:"M36,232 L175,232 L345,240 L345,398 L36,398 Z",
+  lantern:"M934,104 L1042,104 L1042,244 L934,244 Z",
+  banner:"M1048,92 L1186,65 L1132,374 L1092,380 L1018,392 L950,390 L904,358 L958,288 L1006,232 L1044,165 Z"
+};
+const SAM_WIND4={
+  headband:"M165,78 L292,98 L286,144 L165,165 Z",
+  scarf:"M395,132 L580,132 L580,224 L415,200 L395,165 Z",
+  cape:"M65,165 L218,168 L188,242 L188,350 L65,350 Z"
+};
+
+// Wind clip polygons for Scene 1 (Astral Star Charts L[8], 540x960 exact split-components.mjs 09_repacked coords)
+const AST_WIND8={
+  chartA:"M50,76 L266,76 L266,315 L50,315 Z",
+  chartB:"M264,148 L469,148 L469,300 L264,300 Z",
+  chartC:"M396,501 L442,501 L442,564 L396,564 Z"
+};
+
+const SCENES=[
+  {
+    id:"samurai",
+    fig:"Fig 1",
+    title:"The parallax loom",
+    pill:"Page 1 / 3 · 16:9",
+    subIdle:"Move or tilt over the machine. Click the red eye for camera view, or the right border arrow to flip page.",
+    subCam:"Actual camera view. Move or tilt to experience 2.5D parallax, depth of field, wind masks, and lantern lighting.",
+    plateW:1280,plateH:720,
+    loomW:430,loomH:430*9/16,
+    gSep:62,gTog:26,deckBaseY:454,bgCy:558,deckM:34,
+    heroFocusDefault:48,bokehDefault:5.4,
+    containBlur:false,bgHex:"#11171f",
+    images:T_SAMURAI,
+    moods:[
+      {n:"Vermilion dusk",c:"#d9462f",m:[1,0,0,0,0, 0,1,0,0,0, 0,0,1,0,0, 0,0,0,1,0]},
+      {n:"Moon ink",c:"#5c7fc4",m:[.72,0,0,0,0, 0,.86,0,0,0, 0,0,1.14,0,.02, 0,0,0,1,0]},
+      {n:"Rice-paper dawn",c:"#e3d3ac",m:[1.04,0,0,0,.05, 0,1,0,0,.05, 0,0,.9,0,.06, 0,0,0,1,0]}
+    ],
+    layers:[
+      {n:"Sky and sun",s:"Sky",role:"emitter · rigid",edge:"full-width terrain",z:0,pf:.025,em:"Solar disc (632,276)",masks:["light","dof"],maskDetail:{
+        light:"Solar disc emitter at (632,276), r=340 · warm backlight pulse",
+        dof:"z 0 far plane (0px when locked, up to 7.5px distance blur)"
+      },w:"The deepest plane holds the blazing crimson sun emitter casting warm backlight across the valley."},
+      {n:"Castle and cliffs",s:"Castle",role:"rigid architecture",edge:"full-width terrain",z:7.7,pf:.13,em:"Backlit eaves",masks:["rigid","dof"],maskDetail:{
+        rigid:"100% locked citadel masonry, cliffs & Torii gate (0px warp)",
+        dof:"z 7.7 midground citadel plane"
+      },w:"Stone citadel, cliffs, and Torii timber remain 100% rigid so architecture never bends like jelly."},
+      {n:"Path and bridge",s:"Bridge",role:"wind + rigid + 4 lanterns",edge:"full-width terrain",z:19.6,pf:.235,em:"4 stone lanterns",masks:["wind","rigid","light","dof"],maskDetail:{
+        wind:"3 crimson shrine noren curtains · beam pivot (950,354)",
+        rigid:"Shrine roof timber, stone stairs, bridge & stone lanterns locked",
+        light:"4 warm stone lanterns flickering at (142,412) (316,336) (804,414) (1152,430)",
+        dof:"z 19.6 midground bridge plane"
+      },w:"Only the 3 shrine noren curtains sway from the beam while stone stairs, bridge, and wood stay rigid; 4 lanterns flicker warmly."},
+      {n:"Banner and blossoms",s:"Banner",role:"selective wind + light",edge:"full-width terrain",z:33.9,pf:.34,em:"Hanging lantern",masks:["wind","rigid","light","dof"],maskDetail:{
+        wind:"Upper/lower cherry boughs, lantern pendulum & Nobori banner (4 regions)",
+        rigid:"Tree trunk, pine needles, diagonal bamboo pole, crossbar & rocks locked",
+        light:"Hanging lantern (990,184) + warm rim spill onto banner cloth (1022,195)",
+        dof:"z 33.9 foreground framing plane"
+      },w:"Overhanging sakura boughs, lantern pendulum, and banner cloth sway from exact roots while trunk, pole, crossbar & rocks stay rigid; lantern spills warm light onto the crest."},
+      {n:"Samurai hero",s:"Hero",role:"cloth wind + rim",edge:"floating cutout",z:50,pf:.445,em:"Sun/blade rim",masks:["wind","rigid","light","dof"],maskDetail:{
+        wind:"Headband tails (290,112), crimson scarf (395,162) & left cape wing (218,175)",
+        rigid:"Torso, armor plates, rocks, waist wakizashi & drawn katana locked",
+        light:"Hero sun backlight rim (398,220) + katana specular glint (412,438)",
+        dof:"z 50 foreground hero focal plane"
+      },w:"Headband, scarf, and cape wing ripple gently while torso, armor, rocks, and both rigid katanas stay locked at 0.000px drift."}
+    ]
+  },
+  {
+    id:"astral",
+    fig:"Fig 2",
+    title:"Shattered astral observatory",
+    pill:"Page 2 / 3 · 9:16 Zero-G",
+    subIdle:"12 split 9:16 Zero-G plates in isometric space. Inspect Split/Frame filters, or click the red eye for 3 cross-aspect camera modes.",
+    subCam:"Actual camera view (9:16 -> 16:9). Switch Cinema Fit, Smart Pan & Wide Stage framing, or inspect Split & Frame overlays.",
+    plateW:540,plateH:960,
+    loomW:192,loomH:192*16/9,
+    gSep:25,gTog:12,deckBaseY:386,bgCy:534,deckM:28,
+    heroFocusDefault:27.2,bokehDefault:2.6,
+    containBlur:true,mobileFocusX:0.501,mobileFocusY:0.462,bgHex:"#272741",
+    images:T_ASTRAL,
+    moods:[
+      {n:"Astral Rift",c:"#5ae3dc",m:[1,0,0,0,0, 0,1,0,0,0, 0,0,1,0,0, 0,0,0,1,0]},
+      {n:"Conduit Surge",c:"#4ecdc4",m:[.78,0,0,0,0, 0,1.02,0,0,.04, 0,0,1.12,0,.08, 0,0,0,1,0]},
+      {n:"Gilded Eclipse",c:"#d9a45b",m:[1.08,0,0,0,.06, 0,.98,0,0,.03, 0,0,.82,0,0, 0,0,0,1,0]}
+    ],
+    layers:[
+      {n:"Astral rift sky",s:"Rift Sky",role:"emitter · backdrop",edge:"full-bleed 9:16",z:0,pf:.025,sc:1.12,ox:0,oy:0,fy:.04,wideScale:1.18,wideFill:true,spreadX:0,em:"Cyan/gold fracture",masks:["light","dof"],maskDetail:{
+        light:"Central vertical astral fracture emitting cyan-gold plasma down (270,480)",
+        dof:"z 0 deepest indigo nebula backdrop",
+        frame:"Full-bleed background sky expands across 16:9 width in Wide Stage & blurred wings in Cinema Fit"
+      },w:"Opaque indigo cosmic sky split by a glowing cyan/gold astral fracture."},
+      {n:"Distant planet shards",s:"Shards",role:"zero-G float",edge:"full-bleed alpha",z:2,pf:.063,sc:1.02,ox:0,oy:-0.01,fy:.06,wideFill:true,spreadX:0,em:"Ambient rim",masks:["dof"],maskDetail:{
+        dof:"z 2 slow counter-drifting fractured moons",
+        frame:"Spans full 16:9 orbital width seamlessly in Wide Stage & locked in Smart Pan"
+      },w:"Fractured moons and broken orbital rings slowly levitating in deep orbit."},
+      {n:"Observatory dome shell",s:"Dome",role:"rigid + inner pulse",edge:"floating cutout",z:5,pf:.101,sc:0.58,ox:0,oy:-0.10,fy:.08,wideScale:1.28,spreadX:-0.06,em:"Inner rift pulse",masks:["rigid","light","dof"],maskDetail:{
+        rigid:"Three hovering weathered copper dome sections kept geometrically rigid",
+        light:"Internal cyan glow spilling through cracked upper observatory dome",
+        dof:"z 5 midground architectural anchor",
+        frame:"Pans visibly when vertical cursor/tilt glides up in Smart Pan; shifts spreadX -0.06 in Wide Stage"
+      },w:"Patina copper observatory dome split into 3 hovering sections scaled 0.58x."},
+      {n:"Floating stone arches",s:"Arches",role:"rigid levitation",edge:"full-width framing",z:8.7,pf:.14,sc:1.02,ox:0,oy:0.02,fy:.11,wideFill:true,spreadX:0,em:"Edge framing",masks:["rigid","dof"],maskDetail:{
+        rigid:"Weightless stone archways framing left/right edges while keeping center open",
+        dof:"z 8.7 framing stone arches",
+        frame:"Expands full 16:9 proscenium width in Wide Stage so arches frame outer edges with zero slice seams"
+      },w:"Detached carved stone arches framing the vertical abyss."},
+      {n:"Brass astrolabe rings",s:"Astrolabe",role:"rigid + axial rock",edge:"floating cutout",z:12.8,pf:.178,sc:0.50,ox:-0.03,oy:0.06,fy:.13,wideScale:1.24,spreadX:0.08,em:"Engraved brass",masks:["rigid","dof"],maskDetail:{
+        rigid:"Interlocking brass zodiac rings rotating strictly rigidly around (270,480)",
+        dof:"z 12.8 central celestial rings",
+        frame:"Locks inside Smart Pan focal band & shifts spreadX +0.08 right in Wide Stage"
+      },w:"Antique engraved brass rings suspended around the central void with subtle axial rock."},
+      {n:"Antigravity conduit pillar",s:"Conduit",role:"rigid + 3 plasma arcs",edge:"floating cutout",z:17.2,pf:.216,sc:0.52,ox:0.25,oy:0.03,fy:.15,wideScale:1.26,spreadX:0.19,em:"3 plasma gaps",masks:["rigid","light","dof"],maskDetail:{
+        rigid:"Four aligned carved stone blocks locked solid at offsetX +0.25",
+        light:"3 glowing cyan antigravity filaments bridging the levitating column gaps",
+        dof:"z 17.2 right-side conduit column",
+        frame:"Shifts spreadX +0.19 into right panoramic wing in Wide Stage"
+      },w:"Segmented marble pillar offset right, bridged by flickering cyan antigravity arcs."},
+      {n:"Levitating staircase chunks",s:"Stairs",role:"rigid zero-G bob",edge:"floating cutout",z:22.1,pf:.254,sc:0.66,ox:0,oy:0.13,fy:.17,wideScale:1.28,spreadX:-0.15,em:"Lower path",masks:["rigid","dof"],maskDetail:{
+        rigid:"Ascending spiral staircase segments locked at zero deformation",
+        dof:"z 22.1 lower midground curve",
+        frame:"Revealed on downward Smart Pan glide; shifts spreadX -0.15 left in Wide Stage"
+      },w:"Disconnected marble staircase steps bobbing gently along the lower curve."},
+      {n:"Suspended telescope lens",s:"Lens Hero",role:"HERO · rigid + refraction",edge:"floating cutout",z:27.2,pf:.292,sc:0.34,ox:-0.15,oy:0.07,fy:.19,wideScale:1.30,spreadX:-0.08,em:"Cyan-gold refraction",masks:["rigid","light","dof"],maskDetail:{
+        rigid:"Ornate brass optical frame & cracked glass lens (hero focal plane)",
+        light:"Cyan-gold prismatic refraction flare across the suspended crystal lens",
+        dof:"z 27.2 HERO FOCAL LOCK anchor",
+        frame:"Focal lock target (0.501, 0.462) for Smart Pan crop; offset -0.08 in Wide Stage"
+      },w:"Hero foreground optic scaled 0.34x with prismatic lens refraction and gentle zero-G hover."},
+      {n:"Drifting star charts",s:"Star Charts",role:"split perimeter · wind + rigid",edge:"floating cutout",z:32.5,pf:.33,sc:1.0,ox:0,oy:0,fy:.21,wideScale:1.45,spreadX:-0.12,em:"4 split clusters",masks:["wind","rigid","split","dof"],maskDetail:{
+        wind:"Top-left scroll, top-right scroll below bronze disc & far-right shard flutter softly",
+        rigid:"Top-right circular bronze disc & bottom-right octagonal bronze plaque locked at 0px warp",
+        split:"split-components.mjs (--avoid-box 0.24,0.34,0.72,0.72): 4 kept outer clusters, 6 center-occluding clusters removed at exact 1:1 coordinates",
+        dof:"z 32.5 buoyant mid-foreground layer",
+        frame:"Outer clusters flare spreadX -0.12 in Wide Stage to keep Lens Hero clear"
+      },w:"6 center-blocking charts stripped via split-components.mjs; 4 exact perimeter items remain at original coordinates."},
+      {n:"Containment field orbs",s:"Orbs",role:"split perimeter · 2 cyan orbs",edge:"floating cutout",z:38.1,pf:.369,sc:1.0,ox:0,oy:0,fy:.24,wideScale:1.52,spreadX:0.12,em:"2 outer orbs",masks:["light","split","dof"],maskDetail:{
+        light:"2 outer translucent cyan containment spheres (top-right & bottom-right)",
+        split:"split-components.mjs (--avoid-box 0.24,0.34,0.72,0.72): 2 kept outer orbs, 3 hero-overlapping orbs (incl. giant center sphere) removed at exact 1:1 coordinates",
+        dof:"z 38.1 luminous volumetric spheres",
+        frame:"Outer orbs spread +0.12 toward 16:9 side zones in Wide Stage"
+      },w:"3 center-overlapping spheres removed via split-components.mjs; 2 exact outer orbs remain clear of the hero lens."},
+      {n:"Broken balustrade debris",s:"Balustrade",role:"rigid foreground",edge:"corner vignette",z:44.0,pf:.407,sc:1.0,ox:0,oy:-0.03,fy:.26,wideFill:true,spreadX:0,em:"Cyan rim rubble",masks:["rigid","dof"],maskDetail:{
+        rigid:"High-contrast foreground marble railings & rubble locked solid",
+        dof:"z 44.0 near-camera vignette",
+        frame:"Anchored near lower frame in Smart Pan; spans full 16:9 foreground vignette in Wide Stage"
+      },w:"Dark foreground marble balustrade debris anchoring the lower viewport frame."},
+      {n:"Luminous dust & sparks",s:"Sparks",role:"emitter · atmosphere",edge:"floating sparks",z:50.0,pf:.445,sc:1.0,ox:0,oy:0,fy:.28,wideFill:true,spreadX:0,em:"Cyan & gold motes",masks:["light","dof"],maskDetail:{
+        light:"Upward-drifting foreground bokeh motes and cyan embers uniting all planes",
+        dof:"z 50.0 closest atmospheric veil",
+        frame:"Particle sparks span full 16:9 width across all 3 framing modes"
+      },w:"Soft cyan and pale gold sparks drifting continuously upward across the foreground."}
+    ]
+  }
+,
+  {
+    id:"manga",
+    fig:"Fig 3",
+    title:"Developer night room",
+    pill:"Page 3 / 3 · 16:9",
+    subIdle:"5 skill-analyzed planes (analyze-layers.mjs): z 0–50, heroZ 33.9, baked-shadow lock on L5. Click the red eye for camera view.",
+    subCam:"Actual camera view (16:9 native). Toggle Rigid, Light & DoF masks to inspect analyzed focal lock & emitters.",
+    plateW:1280,plateH:720,
+    loomW:430,loomH:430*9/16,
+    gSep:62,gTog:26,deckBaseY:454,bgCy:558,deckM:34,
+    heroFocusDefault:33.9,bokehDefault:3.5,
+    containBlur:false,bgHex:"#0f1526",
+    images:[0,1,2,3,4].map(i=>"/demos/manga/layer_"+i+".webp"),
+    moods:[
+      {n:"Midnight Blue",c:"#60a5fa",m:[1,0,0,0,0, 0,1,0,0,0, 0,0,1,0,0, 0,0,0,1,0]},
+      {n:"Amber Desk",c:"#f59e0b",m:[1.06,0,0,0,.04, 0,1.0,0,0,.02, 0,0,.88,0,0, 0,0,0,1,0]},
+      {n:"Sakura Dusk",c:"#f472b6",m:[1.08,0,0,0,.03, 0,.94,0,0,.01, 0,0,1.08,0,.04, 0,0,0,1,0]}
+    ],
+    layers:[
+      {n:"Night sky & crescent moon",s:"Sky",role:"emitter · FULL_WIDTH_TERRAIN",edge:"edgeProtected: true",z:0,pf:.025,em:"Moon glow",masks:["light","dof"],maskDetail:{light:"Crescent moon in upper-left sky (#837081 backdrop, lightBias bottom-right)",dof:"z 0.0 Heavy Bokeh (BACKGROUND_PLATE)"},w:"Full-bleed 2720×1530 night sky and crescent moon (analyze-layers.mjs zDepth 0, pf 0.025)."},
+      {n:"Distant city skyline",s:"City",role:"rigid horizon · corner speck flagged",edge:"FULL_WIDTH_TERRAIN",z:7.7,pf:.13,em:"Tower beacon",masks:["rigid","light","dof"],maskDetail:{rigid:"Horizon buildings locked rigid; bottom-right corner speck flagged by analyzer",light:"Distant orange radio tower & skyline window clusters",dof:"z 7.7 Soft horizon blur"},w:"Skyline silhouette (analyze-layers.mjs zDepth 7.7, pf 0.130, avgColor #5e5b66)."},
+      {n:"Neighborhood train line",s:"Train",role:"rigid midground · fx sparse",edge:"FULL_WIDTH_TERRAIN",z:19.6,pf:.235,em:"Train headlamps",masks:["rigid","light","dof"],maskDetail:{rigid:"Elevated viaduct tracks, houses & commuter cars kept locked solid",light:"Commuter train carriage windows & warm headlamps",dof:"z 19.6 Soft Softening"},w:"Midground elevated train line (analyze-layers.mjs zDepth 19.6, pf 0.235, rawOcclusion 0.629)."},
+      {n:"Room window frame",s:"Window",role:"HERO · HERO_FOCAL_TARGET",edge:"FLOATING_CUTOUT (x0 0.037)",z:33.9,pf:.34,em:"Interior edge",masks:["rigid","dof"],maskDetail:{rigid:"Window mullions, blinds, coat rack & bookshelf locked razor rigid (0.000px warp)",dof:"z 33.9 HERO FOCAL LOCK (0.0 Razor Sharp)"},w:"Analyzer hero target (zDepth 33.9, normBbox [0.037,0,1,0.999], edge-safe bleed applied)."},
+      {n:"Developer workstation",s:"Desk Hero",role:"baked shadow · RIGID_STATIC",edge:"FLOATING_CUTOUT",z:50,pf:.445,em:"3 monitors + lamp",masks:["rigid","light","dof"],maskDetail:{rigid:"hasBakedShadow: true — desk, chair & developer locked solid (dynamicShadow disabled)",light:"Triple-monitor code glow + warm brass desk lamp emitter",dof:"z 50.0 Foreground softening (recommendedBokeh 3.5)"},w:"Foreground workstation (analyze-layers.mjs zDepth 50, pf 0.445, hasBakedShadow: true)."}
+    ]
+  }
+];
+
+const MASK_INFO={
+  all:{title:"All Masks Composite",color:"#1d242b",desc:"Displays all active Wind Sway (emerald), Rigid Guard (vermilion), and Light Emitter (amber) overlays simultaneously across the active diorama."},
+  wind:{title:"Wind Sway Mask Filter",color:"#16a34a",desc:"Isolates only layers with selective cloth/foliage/parchment wind displacement and dims static context so bending zones & pivot anchors read clearly."},
+  rigid:{title:"Rigid Guard Mask Filter",color:"#d9462f",desc:"Isolates only layers containing locked timber, stone masonry, bamboo poles, armor, weapons, or brass rings enforced at 0.000px warp."},
+  light:{title:"Light Emitter Mask Filter",color:"#d97706",desc:"Isolates only layers carrying active light sources and additive illumination spill (solar/lanterns/rims or astral rift/conduit/orbs)."},
+  dof:{title:"Depth-of-Field Focus Mask",color:"#2563eb",desc:"Inspects optical focus along z 0–50. Emerald frames mark in-focus sharp plates; cobalt frames show live Circle-of-Confusion blur radius."},
+  split:{title:"Cohesive Asset Split Inspector",color:"#7c3aed",desc:"Compares crowded multi-prop source sheets against production-split perimeter cutouts. Violet dashed cutouts show center items removed to keep the Hero unobstructed."},
+  frame:{title:"Cross-Aspect Viewport Framing Map",color:"#0284c7",desc:"Visualizes how source plate geometry adapts to a 16:9 viewport across Cinema Fit (contain-blur wings), Smart Pan (hero-locked cover), and Wide Stage (panoramic layer spread)."}
+};
+
+const FRAMING_META={
+  "contain-blur":{name:"Cinema Fit",badge:"contain-blur · 9:16 + wings",desc:"Centers the full 9:16 composition inside an optical aperture flanked by blurred L1 Rift Sky wings—preserving 100% of vertical art without cropping."},
+  "smart-crop":{name:"Smart Pan",badge:"smart-crop · 16:9 cover + hero lock",desc:"Scales 9:16 plates to cover full 16:9 width and anchors camera vertical center onto the Hero Telescope Lens (0.501, 0.462) with pointer-driven vertical panning."},
+  "wide-stage":{name:"Wide Stage",badge:"wide-stage · sky bleed + spreadX",desc:"Stretches L1 Astral Rift across the full 16:9 backdrop while scaling and spreading foreground cutouts horizontally (spreadX) into a panoramic landscape."}
+};
+
+const _pbEl=document.getElementById("book-wrap"); const _initAttr=_pbEl?_pbEl.dataset.initScene:""; const initScene=location.hash.includes("manga")||_initAttr==="manga"?2:location.hash.includes("astral")||_initAttr==="astral"?1:0;
+const initCam=location.hash.includes("camera")||(_pbEl?_pbEl.dataset.initCamera==="1":false)?1:0;
+
+const S={
+  sceneIdx:initScene,
+  stackMode:"sep",
+  framing:"contain-blur",
+  g:62,gT:62,
+  px:0,py:0,tx:0,ty:0,
+  cam:initCam,camV:0,camT:initCam,
+  mood:0,sel:-1,hov:-1,eyeHov:false,
+  idle:true,last:0,
+  gyro:false,nBeta:null,nGamma:null,
+  focalZ:48,
+  depthScale:1,
+  windOn:true,windStrength:1,
+  lightOn:true,lightStrength:1,
+  dofOn:true,bokehScale:5.4,
+  focusAuto:true,manualFocalZ:50,
+  maskFilter:"none",
+  splitFocus:8,
+  fs:false,
+  vis:[],
+  lastOut:"",lastVbH:"",isFlipping:false
+};
+
+let R=null; // Active built SVG scene references
+
+function buildScene(idx){
+  S.sceneIdx=idx;
+  const sc=SCENES[idx];
+  S.g=S.stackMode==="sep"?sc.gSep:sc.gTog;
+  S.gT=S.g;
+  S.mood=0;
+  S.sel=-1;S.hov=-1;S.eyeHov=false;
+  S.bokehScale=sc.bokehDefault;
+  S.focalZ=sc.heroFocusDefault;
+  S.manualFocalZ=Math.round(sc.heroFocusDefault);
+  S.vis=sc.layers.map(()=>true);
+  S.lastOut="";
+  S.lastVbH="";
+
+  $("#fig-num").textContent=sc.fig;
+  $("#fig-title").textContent=sc.title;
+  $("#page-pill").textContent=sc.pill;
+  $("#btn-prev-page").disabled=idx===0;
+  $("#btn-next-page").disabled=idx===SCENES.length-1;
+  $("#btn-prev-inline").disabled=idx===0;
+  $("#btn-next-inline").disabled=idx===SCENES.length-1;
+  if(S.maskFilter!=="none"&&S.maskFilter!=="all"&&!sc.layers.some(l=>(l.masks||[]).includes(S.maskFilter)))S.maskFilter="none";
+  $("#sl-focus").max="50";
+
+  svg.innerHTML="";
+  svg.setAttribute("viewBox",S.camT?("0 0 1000 "+VbCam.toFixed(2)):"0 0 1000 660");
+  const defs=el("defs",{id:"defs"},svg);
+
+  // Per-layer sRGB filters
+  const fl=sc.layers.map((_,i)=>{
+    const f=el("filter",{id:"f"+i,"color-interpolation-filters":"sRGB",x:"-12%",y:"-12%",width:"124%",height:"124%"},defs);
+    const blur=el("feGaussianBlur",{stdDeviation:0},f);
+    const cm=el("feColorMatrix",{type:"matrix",values:sc.moods[0].m.join(" ")},f);
+    return{blur,cm,lastSd:0};
+  });
+
+  // Heavy backdrop blur filter for 9:16 contain-blur mode
+  if(sc.containBlur){
+    const bf=el("filter",{id:"containBlurF","color-interpolation-filters":"sRGB",x:"-10%",y:"-10%",width:"120%",height:"120%"},defs);
+    el("feGaussianBlur",{stdDeviation:18},bf);
+  }
+
+  // Viewport & plate boundary clips
+  const vpClip=el("clipPath",{id:"vpClip"},defs);
+  const vpRect=el("rect",{x:0,y:0,width:1000,height:660,rx:0,ry:0},vpClip);
+
+  const plateClip=el("clipPath",{id:"plateClip"},defs);
+  el("rect",{x:0,y:0,width:sc.plateW,height:sc.plateH},plateClip);
+
+  // Scene-specific wind clips
+  if(sc.id==="samurai"){
+    const c2=el("clipPath",{id:"clip-l2-noren"},defs);
+    el("path",{d:SAM_WIND2.norenLeft+" "+SAM_WIND2.norenRight},c2);
+    el("path",{"clip-rule":"evenodd",d:"M0,0 H1280 V720 H0 Z "+SAM_WIND2.norenLeft+" "+SAM_WIND2.norenRight},el("clipPath",{id:"clip-l2-static"},defs));
+
+    el("path",{d:SAM_WIND3.topBlossom},el("clipPath",{id:"clip-l3-blossoms-top"},defs));
+    el("path",{d:SAM_WIND3.lowBlossom},el("clipPath",{id:"clip-l3-blossoms-low"},defs));
+    el("path",{d:SAM_WIND3.lantern},el("clipPath",{id:"clip-l3-lantern"},defs));
+    el("path",{d:SAM_WIND3.banner},el("clipPath",{id:"clip-l3-banner"},defs));
+    el("path",{d:"M880,94 L1188,65 L1132,378 L1132,412 L880,412 Z"},el("clipPath",{id:"clip-l3-banner-guard"},defs));
+    el("path",{"clip-rule":"evenodd",d:"M0,0 H1280 V720 H0 Z "+SAM_WIND3.topBlossom+" "+SAM_WIND3.lowBlossom+" "+SAM_WIND3.lantern+" "+SAM_WIND3.banner},el("clipPath",{id:"clip-l3-static"},defs));
+
+    el("path",{d:SAM_WIND4.headband},el("clipPath",{id:"clip-l4-hb"},defs));
+    el("path",{d:SAM_WIND4.scarf},el("clipPath",{id:"clip-l4-scarf"},defs));
+    el("path",{d:SAM_WIND4.cape},el("clipPath",{id:"clip-l4-cape"},defs));
+    el("path",{"clip-rule":"evenodd",d:"M0,0 H1280 V720 H0 Z "+SAM_WIND4.headband+" "+SAM_WIND4.scarf+" "+SAM_WIND4.cape},el("clipPath",{id:"clip-l4-static"},defs));
+  }else if(sc.id==="astral"){
+    el("path",{d:AST_WIND8.chartA},el("clipPath",{id:"clip-a8-a"},defs));
+    el("path",{d:AST_WIND8.chartB},el("clipPath",{id:"clip-a8-b"},defs));
+    el("path",{d:AST_WIND8.chartC},el("clipPath",{id:"clip-a8-c"},defs));
+    el("path",{"clip-rule":"evenodd",d:"M0,0 H540 V960 H0 Z "+AST_WIND8.chartA+" "+AST_WIND8.chartB+" "+AST_WIND8.chartC},el("clipPath",{id:"clip-a8-static"},defs));
+  }
+
+  // Light gradients
+  const gSun=el("radialGradient",{id:"grad-sun",cx:"50%",cy:"50%",r:"50%"},defs);
+  el("stop",{offset:"0%","stop-color":"#ff844b","stop-opacity":"0.48"},gSun);
+  el("stop",{offset:"42%","stop-color":"#ff4e22","stop-opacity":"0.22"},gSun);
+  el("stop",{offset:"100%","stop-color":"#ff3a14","stop-opacity":"0"},gSun);
+
+  const gLan=el("radialGradient",{id:"grad-lantern",cx:"50%",cy:"50%",r:"50%"},defs);
+  el("stop",{offset:"0%","stop-color":"#ffe7a6","stop-opacity":"0.75"},gLan);
+  el("stop",{offset:"35%","stop-color":"#ff9e36","stop-opacity":"0.34"},gLan);
+  el("stop",{offset:"100%","stop-color":"#ff6a18","stop-opacity":"0"},gLan);
+
+  const gRim=el("radialGradient",{id:"grad-rim",cx:"50%",cy:"50%",r:"50%"},defs);
+  el("stop",{offset:"0%","stop-color":"#ffb066","stop-opacity":"0.34"},gRim);
+  el("stop",{offset:"60%","stop-color":"#e8592a","stop-opacity":"0.12"},gRim);
+  el("stop",{offset:"100%","stop-color":"#e8592a","stop-opacity":"0"},gRim);
+
+  const gCyan=el("radialGradient",{id:"grad-cyan",cx:"50%",cy:"50%",r:"50%"},defs);
+  el("stop",{offset:"0%","stop-color":"#b8fffa","stop-opacity":"0.72"},gCyan);
+  el("stop",{offset:"38%","stop-color":"#5ae3dc","stop-opacity":"0.34"},gCyan);
+  el("stop",{offset:"100%","stop-color":"#22d3ee","stop-opacity":"0"},gCyan);
+
+  const vig=el("radialGradient",{id:"camVig",cx:"50%",cy:"50%",r:"68%"},defs);
+  el("stop",{offset:"58%","stop-color":"#0d1218","stop-opacity":"0"},vig);
+  el("stop",{offset:"100%","stop-color":"#0d1218","stop-opacity":"0.46"},vig);
+
+  // Camera backing & contain-blur wings (full 964x542.25 camFrameClip, NOT narrowed vpClip)
+  const camFrameClip=el("clipPath",{id:"camFrameClip"},defs);
+  el("rect",{x:Xc,y:Yc,width:Wc,height:Hc,rx:12,ry:12},camFrameClip);
+  const camBackdrop=el("rect",{x:Xc,y:Yc,width:Wc,height:Hc,rx:12,ry:12,fill:sc.bgHex,opacity:0},svg);
+  let containGroup=null,containImg=null,dustGroup=null,dustParticles=[];
+  if(sc.containBlur){
+    containGroup=el("g",{"clip-path":"url(#camFrameClip)",opacity:0,"pointer-events":"none"},svg);
+    el("rect",{x:Xc,y:Yc,width:Wc,height:Hc,fill:sc.bgHex},containGroup);
+    el("image",{href:sc.images[0],x:Xc-30,y:Yc-360,width:Wc+60,height:(Wc+60)*16/9,preserveAspectRatio:"xMidYMid slice",filter:"url(#containBlurF)",opacity:.86},containGroup);
+    el("image",{href:sc.images[9],x:Xc,y:Yc-240,width:Wc,height:Wc*16/9,preserveAspectRatio:"xMidYMid slice",filter:"url(#containBlurF)",opacity:.35,style:"mix-blend-mode:screen"},containGroup);
+    el("rect",{x:Xc,y:Yc,width:Wc,height:Hc,fill:"rgba(18,20,42,0.28)"},containGroup);
+  }
+
+  // Isometric base deck
+  const isoBack=el("g",{},svg);
+  const bg=el("ellipse",{cx:500,cy:sc.bgCy,rx:450,ry:110,fill:"#1d242b",opacity:.08},isoBack);
+  const dk=["#4b5662","#38424d","#2a323b"].map(c=>el("polygon",{fill:c,stroke:c,"stroke-width":.6,"stroke-linejoin":"round"},isoBack));
+  const gr=sc.layers.map(()=>el("line",{stroke:"#1b2128","stroke-width":2.6,"stroke-linecap":"round",opacity:.88},isoBack));
+  const ft=sc.layers.map(()=>el("polygon",{fill:"#000",opacity:.26},isoBack));
+  const tk=sc.layers.map((l,i)=>{
+    const t=el("text",{"font-size":sc.layers.length>7?10:12,fill:"#5b6772","text-anchor":"end","font-weight":500},isoBack);
+    t.textContent=(sc.layers.length>7&&i%2===1)?"":("z "+l.z);
+    return t;
+  });
+  const dofAxis=el("line",{stroke:"#d9462f","stroke-width":1.6,"stroke-dasharray":"3 3",opacity:.45},isoBack);
+  const dofMarker=el("polygon",{fill:"#d9462f"},isoBack);
+  const dofLabel=el("text",{"font-size":11,fill:"#d9462f","text-anchor":"end","font-weight":700},isoBack);
+  const rail=el("line",{stroke:"#1b2128","stroke-width":4,"stroke-linecap":"round"},isoBack);
+
+  const platesGroup=el("g",{"clip-path":"url(#vpClip)"},svg);
+  let camFrame9x16=null;
+  if(sc.id==="astral"){
+    // Subtle luminous border framing the 9:16 contain-blur astral window in Camera view
+    const w9=(Hc*9/16);
+    camFrame9x16=el("rect",{x:500-w9/2,y:Yc,width:w9,height:Hc,fill:"none",stroke:"rgba(90,227,220,0.28)","stroke-width":1.5,opacity:0,"pointer-events":"none"},svg);
+  }
+
+  const PL=sc.layers.map((l,i)=>{
+    const bev=el("g",{},platesGroup);
+    const top=el("polygon",{fill:"#f5f7f8",stroke:"#f5f7f8","stroke-width":.5,"stroke-linejoin":"round"},bev);
+    const rt=el("polygon",{fill:"#9ea8b2",stroke:"#9ea8b2","stroke-width":.5,"stroke-linejoin":"round"},bev);
+
+    const g=el("g",{class:"plate",tabindex:0,role:"button","aria-label":l.n},platesGroup);
+    const fg=el("g",{filter:"url(#f"+i+")"},g);
+    const proj=el("g",{},fg);
+    const bound=el("g",{"clip-path":"url(#plateClip)"},proj);
+
+    // Sub-layer local scale/offset wrapper (for R3F scale/offsetX/offsetY parity)
+    const cx=sc.plateW/2,cy=sc.plateH/2;
+    const scF=l.sc??1,ox=(l.ox??0)*sc.plateW,oy=(l.oy??0)*sc.plateH;
+    const xf=(scF!==1||ox!==0||oy!==0)?("translate("+(cx+ox).toFixed(1)+" "+(cy+oy).toFixed(1)+") scale("+scF+") translate("+(-cx)+" "+(-cy)+")"):null;
+    const root=xf?el("g",{transform:xf},bound):bound;
+
+    let windNoren=null,windBlossomsTop=null,windBlossomsLow=null,windLantern=null,windBanner=null;
+    let windHb=null,windScarf=null,windCape=null,chartA=null,chartB=null,chartC=null;
+    let lightGroup=null,windOverlay=null,rigidOverlay=null,lightOverlay=null,splitOverlay=null;
+    let staticParts=[],windParts=[],floatGrp=null;
+
+    // Zero-G subtle float wrapper inside root
+    const target=sc.id==="astral"?el("g",{},root):root;
+    floatGrp=sc.id==="astral"?target:null;
+
+    const dofOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+    const dofRect=el("rect",{x:sc.id==="astral"?28:92,y:sc.id==="astral"?48:52,width:sc.plateW-(sc.id==="astral"?56:184),height:sc.plateH-(sc.id==="astral"?96:104),rx:12,fill:"rgba(37,99,235,0.08)",stroke:"#2563eb","stroke-width":4},dofOverlay);
+    const pillX=sc.id==="astral"?(54+((i%3)*148)):(108+i*186);
+    const pillY=sc.id==="astral"?(72+Math.floor(i/3)*40):626;
+    const dofPill=el("g",{transform:"translate("+pillX+","+pillY+")"},dofOverlay);
+    el("rect",{x:0,y:0,width:sc.id==="astral"?144:176,height:26,rx:13,fill:"rgba(29,36,43,0.88)"},dofPill);
+    const dofTag=el("text",{x:sc.id==="astral"?72:88,y:17,"font-size":11.5,fill:"#fff","font-weight":700,"text-anchor":"middle"},dofPill);
+
+    if(sc.id==="samurai"){
+      if(i===0){
+        staticParts.push(el("image",{href:sc.images[i],width:1280,height:720,preserveAspectRatio:"none"},target));
+        lightGroup=el("g",{style:"mix-blend-mode:screen","pointer-events":"none"},target);
+        el("circle",{cx:632,cy:276,r:340,fill:"url(#grad-sun)"},lightGroup);
+        lightOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        el("circle",{cx:632,cy:276,r:230,fill:"rgba(245,158,11,0.12)",stroke:"#f59e0b","stroke-width":3,"stroke-dasharray":"8 6"},lightOverlay);
+        el("circle",{cx:632,cy:276,r:7,fill:"#fbbf24",stroke:"#fff","stroke-width":2},lightOverlay);
+      }else if(i===1){
+        staticParts.push(el("image",{href:sc.images[i],width:1280,height:720,preserveAspectRatio:"none"},target));
+        lightGroup=el("g",{style:"mix-blend-mode:screen","pointer-events":"none"},target);
+        el("circle",{cx:460,cy:290,r:210,fill:"url(#grad-rim)",opacity:0.42},lightGroup);
+        el("circle",{cx:880,cy:390,r:150,fill:"url(#grad-rim)",opacity:0.35},lightGroup);
+        rigidOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        el("path",{d:"M192,262 H668 V502 H192 Z",fill:"rgba(217,70,47,0.14)",stroke:"#d9462f","stroke-width":3},rigidOverlay);
+        el("path",{d:"M805,340 H965 V490 H805 Z",fill:"rgba(217,70,47,0.14)",stroke:"#d9462f","stroke-width":3},rigidOverlay);
+      }else if(i===2){
+        windNoren=el("g",{},target); windParts.push(windNoren);
+        el("image",{href:sc.images[i],width:1280,height:720,preserveAspectRatio:"none","clip-path":"url(#clip-l2-noren)"},windNoren);
+        staticParts.push(el("image",{href:sc.images[i],width:1280,height:720,preserveAspectRatio:"none","clip-path":"url(#clip-l2-static)"},target));
+        lightGroup=el("g",{style:"mix-blend-mode:screen","pointer-events":"none"},target);
+        const l2Pts=[[142,412,68],[316,336,44],[804,414,52],[1152,430,72]];
+        l2Pts.forEach(([cx_,cy_,r_])=>el("circle",{cx:cx_,cy:cy_,r:r_,fill:"url(#grad-lantern)"},lightGroup));
+        windOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        el("path",{d:SAM_WIND2.norenLeft,fill:"rgba(22,163,74,0.22)",stroke:"#2ecc71","stroke-width":2.5,"stroke-dasharray":"6 4"},windOverlay);
+        el("path",{d:SAM_WIND2.norenRight,fill:"rgba(22,163,74,0.22)",stroke:"#2ecc71","stroke-width":2.5,"stroke-dasharray":"6 4"},windOverlay);
+        el("circle",{cx:950,cy:354,r:5.5,fill:"#2ecc71",stroke:"#fff","stroke-width":2},windOverlay);
+        rigidOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        el("path",{d:"M845,270 H1085 V465 H845 Z",fill:"rgba(217,70,47,0.12)",stroke:"#d9462f","stroke-width":2.5},rigidOverlay);
+        el("path",{d:"M450,435 L835,418 L835,610 L450,610 Z",fill:"rgba(217,70,47,0.12)",stroke:"#d9462f","stroke-width":2.5},rigidOverlay);
+        lightOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        l2Pts.forEach(([cx_,cy_,r_])=>{
+          el("circle",{cx:cx_,cy:cy_,r:Math.max(24,r_*0.58),fill:"rgba(245,158,11,0.16)",stroke:"#f59e0b","stroke-width":2.5,"stroke-dasharray":"5 4"},lightOverlay);
+          el("circle",{cx:cx_,cy:cy_,r:5,fill:"#fbbf24",stroke:"#fff","stroke-width":1.8},lightOverlay);
+        });
+      }else if(i===3){
+        windBlossomsTop=el("g",{},target); windParts.push(windBlossomsTop);
+        el("image",{href:sc.images[i],width:1280,height:720,preserveAspectRatio:"none","clip-path":"url(#clip-l3-blossoms-top)"},windBlossomsTop);
+        windBlossomsLow=el("g",{},target); windParts.push(windBlossomsLow);
+        el("image",{href:sc.images[i],width:1280,height:720,preserveAspectRatio:"none","clip-path":"url(#clip-l3-blossoms-low)"},windBlossomsLow);
+        windLantern=el("g",{},target); windParts.push(windLantern);
+        el("image",{href:sc.images[i],width:1280,height:720,preserveAspectRatio:"none","clip-path":"url(#clip-l3-lantern)"},windLantern);
+        const lanternGlow=el("g",{style:"mix-blend-mode:screen","pointer-events":"none"},windLantern);
+        el("circle",{cx:990,cy:184,r:108,fill:"url(#grad-lantern)"},lanternGlow);
+        const bannerGuard=el("g",{"clip-path":"url(#clip-l3-banner-guard)"},target);
+        windBanner=el("g",{},bannerGuard); windParts.push(windBanner);
+        el("image",{href:sc.images[i],width:1280,height:720,preserveAspectRatio:"none","clip-path":"url(#clip-l3-banner)"},windBanner);
+        const bannerSpill=el("g",{"clip-path":"url(#clip-l3-banner)",style:"mix-blend-mode:screen","pointer-events":"none"},windBanner);
+        el("circle",{cx:1022,cy:195,r:145,fill:"url(#grad-lantern)",opacity:0.55},bannerSpill);
+        staticParts.push(el("image",{href:sc.images[i],width:1280,height:720,preserveAspectRatio:"none","clip-path":"url(#clip-l3-static)"},target));
+        lightGroup=el("g",{style:"mix-blend-mode:screen","pointer-events":"none"},target);
+        lightGroup._refs=[lanternGlow,bannerSpill];
+        windOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        Object.values(SAM_WIND3).forEach(d=>el("path",{d,fill:"rgba(22,163,74,0.18)",stroke:"#2ecc71","stroke-width":2.5,"stroke-dasharray":"6 4"},windOverlay));
+        [[238,66],[36,252],[1003,102],[1186,66]].forEach(([cx_,cy_])=>el("circle",{cx:cx_,cy:cy_,r:5.5,fill:"#2ecc71",stroke:"#fff","stroke-width":2},windOverlay));
+        rigidOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        el("path",{d:"M1195,20 L1225,20 L1115,640 L1085,640 Z",fill:"rgba(217,70,47,0.18)",stroke:"#d9462f","stroke-width":2.5},rigidOverlay);
+        el("rect",{x:958,y:48,width:296,height:66,fill:"rgba(217,70,47,0.16)",stroke:"#d9462f","stroke-width":2.5},rigidOverlay);
+        el("path",{d:"M0,0 H238 L310,86 L435,235 L165,242 L0,235 Z",fill:"rgba(217,70,47,0.14)",stroke:"#d9462f","stroke-width":2.5},rigidOverlay);
+        lightOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        el("circle",{cx:990,cy:184,r:82,fill:"rgba(245,158,11,0.16)",stroke:"#f59e0b","stroke-width":2.5,"stroke-dasharray":"5 4"},lightOverlay);
+        el("circle",{cx:990,cy:184,r:5.5,fill:"#fbbf24",stroke:"#fff","stroke-width":1.8},lightOverlay);
+        el("circle",{cx:1060,cy:205,r:96,fill:"none",stroke:"#fbbf24","stroke-width":2,"stroke-dasharray":"4 6",opacity:0.8},lightOverlay);
+      }else if(i===4){
+        windHb=el("g",{},target); windParts.push(windHb);
+        el("image",{href:sc.images[i],width:1280,height:720,preserveAspectRatio:"none","clip-path":"url(#clip-l4-hb)"},windHb);
+        windScarf=el("g",{},target); windParts.push(windScarf);
+        el("image",{href:sc.images[i],width:1280,height:720,preserveAspectRatio:"none","clip-path":"url(#clip-l4-scarf)"},windScarf);
+        windCape=el("g",{},target); windParts.push(windCape);
+        el("image",{href:sc.images[i],width:1280,height:720,preserveAspectRatio:"none","clip-path":"url(#clip-l4-cape)"},windCape);
+        staticParts.push(el("image",{href:sc.images[i],width:1280,height:720,preserveAspectRatio:"none","clip-path":"url(#clip-l4-static)"},target));
+        lightGroup=el("g",{style:"mix-blend-mode:screen","pointer-events":"none"},target);
+        el("circle",{cx:398,cy:220,r:175,fill:"url(#grad-rim)"},lightGroup);
+        el("circle",{cx:412,cy:438,r:96,fill:"url(#grad-lantern)",opacity:0.45},lightGroup);
+        windOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        Object.values(SAM_WIND4).forEach(d=>el("path",{d,fill:"rgba(22,163,74,0.20)",stroke:"#2ecc71","stroke-width":2.5,"stroke-dasharray":"6 4"},windOverlay));
+        [[290,112],[395,162],[218,175]].forEach(([cx_,cy_])=>el("circle",{cx:cx_,cy:cy_,r:5.5,fill:"#2ecc71",stroke:"#fff","stroke-width":2},windOverlay));
+        rigidOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        el("path",{d:"M195,325 L220,305 L525,495 L500,515 Z",fill:"rgba(217,70,47,0.18)",stroke:"#d9462f","stroke-width":2.5},rigidOverlay);
+        el("path",{d:"M385,265 L475,218 L488,242 L398,288 Z",fill:"rgba(217,70,47,0.18)",stroke:"#d9462f","stroke-width":2.5},rigidOverlay);
+        el("rect",{x:235,y:155,width:165,height:430,rx:14,fill:"rgba(217,70,47,0.10)",stroke:"#d9462f","stroke-width":2,"stroke-dasharray":"6 4"},rigidOverlay);
+        lightOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        el("circle",{cx:398,cy:220,r:130,fill:"rgba(245,158,11,0.10)",stroke:"#f59e0b","stroke-width":2.5,"stroke-dasharray":"6 4"},lightOverlay);
+        el("circle",{cx:412,cy:438,r:62,fill:"rgba(251,191,36,0.16)",stroke:"#fbbf24","stroke-width":2.5},lightOverlay);
+        el("circle",{cx:412,cy:438,r:5,fill:"#fbbf24",stroke:"#fff","stroke-width":1.8},lightOverlay);
+      }
+    }else if(sc.id==="manga"){
+      const imgAttrs={href:sc.images[i],width:sc.plateW,height:sc.plateH,preserveAspectRatio:"none"};
+      if(i===3){
+        // Edge-safe bleed compensation for analyzed normBbox [0.037,0,1,0.999]
+        imgAttrs.x=-24; imgAttrs.width=sc.plateW+24;
+      }
+      staticParts.push(el("image",imgAttrs,target));
+      if(i===0){
+        lightGroup=el("g",{style:"mix-blend-mode:screen","pointer-events":"none"},target);
+        el("circle",{cx:336,cy:152,r:84,fill:"url(#grad-cyan)",opacity:.34},lightGroup);
+        lightOverlay=el("g",{opacity:0,"pointer-events":"none"},target);
+        el("circle",{cx:336,cy:152,r:40,fill:"rgba(251,191,36,0.16)",stroke:"#fbbf24","stroke-width":2.2},lightOverlay);
+        el("circle",{cx:336,cy:152,r:4,fill:"#fbbf24",stroke:"#fff","stroke-width":1.6},lightOverlay);
+      }else if(i===1){
+        rigidOverlay=el("g",{opacity:0,"pointer-events":"none"},target);
+        el("rect",{x:28,y:178,width:1224,height:212,rx:8,fill:"rgba(217,70,47,0.08)",stroke:"#d9462f","stroke-width":2.0},rigidOverlay);
+        lightGroup=el("g",{style:"mix-blend-mode:screen","pointer-events":"none"},target);
+        el("circle",{cx:425,cy:230,r:48,fill:"url(#grad-lantern)",opacity:.45},lightGroup);
+        lightOverlay=el("g",{opacity:0,"pointer-events":"none"},target);
+        el("circle",{cx:425,cy:230,r:24,fill:"rgba(251,191,36,0.18)",stroke:"#fbbf24","stroke-width":2.2},lightOverlay);
+      }else if(i===2){
+        rigidOverlay=el("g",{opacity:0,"pointer-events":"none"},target);
+        el("rect",{x:64,y:406,width:430,height:118,rx:8,fill:"rgba(217,70,47,0.10)",stroke:"#d9462f","stroke-width":2.2},rigidOverlay);
+        lightGroup=el("g",{style:"mix-blend-mode:screen","pointer-events":"none"},target);
+        el("circle",{cx:214,cy:458,r:44,fill:"url(#grad-lantern)",opacity:.38},lightGroup);
+        el("circle",{cx:122,cy:474,r:38,fill:"url(#grad-lantern)",opacity:.34},lightGroup);
+        lightOverlay=el("g",{opacity:0,"pointer-events":"none"},target);
+        [[214,458,24],[122,474,20]].forEach(([cx_,cy_,r_])=>el("circle",{cx:cx_,cy:cy_,r:r_,fill:"rgba(251,191,36,0.18)",stroke:"#fbbf24","stroke-width":2.0},lightOverlay));
+      }else if(i===3){
+        rigidOverlay=el("g",{opacity:0,"pointer-events":"none"},target);
+        el("rect",{x:210,y:24,width:24,height:544,rx:4,fill:"rgba(217,70,47,0.14)",stroke:"#d9462f","stroke-width":2.2},rigidOverlay);
+        el("rect",{x:734,y:100,width:22,height:376,rx:4,fill:"rgba(217,70,47,0.14)",stroke:"#d9462f","stroke-width":2.2},rigidOverlay);
+        el("rect",{x:932,y:120,width:336,height:584,rx:8,fill:"rgba(217,70,47,0.08)",stroke:"#d9462f","stroke-width":2.0},rigidOverlay);
+      }else if(i===4){
+        rigidOverlay=el("g",{opacity:0,"pointer-events":"none"},target);
+        el("rect",{x:516,y:320,width:748,height:392,rx:12,fill:"rgba(217,70,47,0.08)",stroke:"#d9462f","stroke-width":2.2},rigidOverlay);
+        lightGroup=el("g",{style:"mix-blend-mode:screen","pointer-events":"none"},target);
+        el("circle",{cx:748,cy:410,r:130,fill:"url(#grad-cyan)",opacity:.28},lightGroup);
+        el("circle",{cx:928,cy:395,r:105,fill:"url(#grad-cyan)",opacity:.22},lightGroup);
+        el("circle",{cx:1146,cy:332,r:86,fill:"url(#grad-lantern)",opacity:.46},lightGroup);
+        lightOverlay=el("g",{opacity:0,"pointer-events":"none"},target);
+        el("rect",{x:646,y:348,width:356,height:130,rx:10,fill:"rgba(56,189,248,0.14)",stroke:"#fbbf24","stroke-width":2.2},lightOverlay);
+        el("circle",{cx:1146,cy:332,r:30,fill:"rgba(251,191,36,0.2)",stroke:"#fbbf24","stroke-width":2.2},lightOverlay);
+      }
+    }else{
+      // Scene 1: Shattered Astral Observatory (12 9:16 layers)
+      if(i===8){
+        chartA=el("g",{},target); windParts.push(chartA);
+        el("image",{href:sc.images[i],width:540,height:960,preserveAspectRatio:"none","clip-path":"url(#clip-a8-a)"},chartA);
+        chartB=el("g",{},target); windParts.push(chartB);
+        el("image",{href:sc.images[i],width:540,height:960,preserveAspectRatio:"none","clip-path":"url(#clip-a8-b)"},chartB);
+        chartC=el("g",{},target); windParts.push(chartC);
+        el("image",{href:sc.images[i],width:540,height:960,preserveAspectRatio:"none","clip-path":"url(#clip-a8-c)"},chartC);
+        staticParts.push(el("image",{href:sc.images[i],width:540,height:960,preserveAspectRatio:"none","clip-path":"url(#clip-a8-static)"},target));
+        windOverlay=el("g",{opacity:0,"pointer-events":"none"},target);
+        Object.values(AST_WIND8).forEach(d=>el("path",{d,fill:"rgba(22,163,74,0.20)",stroke:"#2ecc71","stroke-width":2.5,"stroke-dasharray":"6 4"},windOverlay));
+        [[158,82],[368,148],[419,504]].forEach(([cx_,cy_])=>el("circle",{cx:cx_,cy:cy_,r:5,fill:"#2ecc71",stroke:"#fff","stroke-width":1.8},windOverlay));
+        rigidOverlay=el("g",{opacity:0,"pointer-events":"none"},target);
+        el("rect",{x:314,y:46,width:118,height:108,rx:50,fill:"rgba(217,70,47,0.18)",stroke:"#d9462f","stroke-width":2.5},rigidOverlay);
+        el("rect",{x:304,y:799,width:150,height:107,rx:12,fill:"rgba(217,70,47,0.18)",stroke:"#d9462f","stroke-width":2.5},rigidOverlay);
+        splitOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        const rep8=SPLIT_REPORTS[8];
+        let k8=0;
+        rep8.clusters.filter(cl=>cl.status==="kept").forEach(cl=>{
+          k8++;
+          const [x0,y0,x1,y1]=cl.sourceBox;
+          const rx_=x0*540,ry_=y0*960,rw_=(x1-x0)*540,rh_=(y1-y0)*960;
+          el("rect",{x:rx_,y:ry_,width:rw_,height:rh_,rx:8,fill:"rgba(22,163,74,0.10)",stroke:"#22c55e","stroke-width":3},splitOverlay);
+          el("circle",{cx:rx_+14,cy:ry_+14,r:12,fill:"#15803d",stroke:"#fff","stroke-width":1.6},splitOverlay);
+          el("text",{x:rx_+14,y:ry_+18,"font-size":12,fill:"#fff","font-weight":700,"text-anchor":"middle"},splitOverlay).textContent=String(k8);
+        });
+        const sp8=el("g",{transform:"translate(110,16)"},splitOverlay);
+        el("rect",{x:0,y:0,width:320,height:24,rx:12,fill:"#15803d"},sp8);
+        el("text",{x:160,y:16,"font-size":11,fill:"#fff","font-weight":700,"text-anchor":"middle"},sp8).textContent="KEPT "+rep8.keptClusters+"/"+rep8.totalClusters+" CLUSTERS · "+rep8.removedClusters+" REMOVED";
+      }else{
+        staticParts.push(el("image",{href:sc.images[i],width:540,height:960,preserveAspectRatio:"none"},target));
+      }
+
+      // Astral Emitters & Overlays
+      if(i===0){
+        lightGroup=el("g",{style:"mix-blend-mode:screen","pointer-events":"none"},target);
+        el("ellipse",{cx:270,cy:480,rx:115,ry:390,fill:"url(#grad-cyan)",opacity:.68},lightGroup);
+        lightOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        el("ellipse",{cx:270,cy:480,rx:90,ry:340,fill:"rgba(245,158,11,0.10)",stroke:"#f59e0b","stroke-width":2.5,"stroke-dasharray":"6 4"},lightOverlay);
+      }else if(i===2){
+        lightGroup=el("g",{style:"mix-blend-mode:screen","pointer-events":"none"},target);
+        el("circle",{cx:270,cy:480,r:175,fill:"url(#grad-cyan)",opacity:.48},lightGroup);
+        lightOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        el("circle",{cx:270,cy:384,r:115,fill:"rgba(245,158,11,0.12)",stroke:"#f59e0b","stroke-width":2.5,"stroke-dasharray":"6 4"},lightOverlay);
+        rigidOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        el("rect",{x:114,y:130,width:312,height:270,rx:20,fill:"rgba(217,70,47,0.14)",stroke:"#d9462f","stroke-width":2.5},rigidOverlay);
+      }else if(i===5){
+        lightGroup=el("g",{style:"mix-blend-mode:screen","pointer-events":"none"},target);
+        [205,465,720].forEach(gy=>el("circle",{cx:270,cy:gy,r:115,fill:"url(#grad-cyan)",opacity:.75},lightGroup));
+        lightOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        [205,465,720].forEach(gy=>{
+          el("circle",{cx:405,cy:gy*0.52+259,r:34,fill:"rgba(245,158,11,0.18)",stroke:"#f59e0b","stroke-width":2},lightOverlay);
+          el("circle",{cx:405,cy:gy*0.52+259,r:4,fill:"#fbbf24",stroke:"#fff","stroke-width":1.5},lightOverlay);
+        });
+        rigidOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        el("rect",{x:330,y:252,width:150,height:492,rx:10,fill:"rgba(217,70,47,0.14)",stroke:"#d9462f","stroke-width":2.5},rigidOverlay);
+      }else if(i===7){
+        lightGroup=el("g",{style:"mix-blend-mode:screen","pointer-events":"none"},target);
+        el("circle",{cx:270,cy:480,r:190,fill:"url(#grad-cyan)",opacity:.62},lightGroup);
+        el("circle",{cx:270,cy:480,r:130,fill:"url(#grad-rim)",opacity:.5},lightGroup);
+        lightOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        el("circle",{cx:189,cy:547,r:95,fill:"rgba(245,158,11,0.16)",stroke:"#f59e0b","stroke-width":2.5,"stroke-dasharray":"5 4"},lightOverlay);
+        el("circle",{cx:189,cy:547,r:5,fill:"#fbbf24",stroke:"#fff","stroke-width":1.8},lightOverlay);
+        rigidOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        el("circle",{cx:189,cy:547,r:112,fill:"rgba(217,70,47,0.14)",stroke:"#d9462f","stroke-width":2.5},rigidOverlay);
+      }else if(i===9){
+        lightGroup=el("g",{style:"mix-blend-mode:screen","pointer-events":"none"},target);
+        const rep9=SPLIT_REPORTS[9];
+        const keptOrbs=rep9.clusters.filter(cl=>cl.status==="kept").map(cl=>{
+          const [x0,y0,x1,y1]=cl.sourceBox;
+          return [((x0+x1)/2)*540,((y0+y1)/2)*960,Math.max((x1-x0)*540,(y1-y0)*960)/2];
+        });
+        keptOrbs.forEach(([cx_,cy_,r_])=>el("circle",{cx:cx_,cy:cy_,r:r_*1.22,fill:"url(#grad-cyan)",opacity:.64},lightGroup));
+        lightOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        keptOrbs.forEach(([cx_,cy_,r_])=>{
+          el("circle",{cx:cx_,cy:cy_,r:r_*.95,fill:"rgba(245,158,11,0.16)",stroke:"#f59e0b","stroke-width":2.2,"stroke-dasharray":"5 4"},lightOverlay);
+          el("circle",{cx:cx_,cy:cy_,r:4.5,fill:"#fbbf24",stroke:"#fff","stroke-width":1.5},lightOverlay);
+        });
+        splitOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        let k9=0;
+        rep9.clusters.filter(cl=>cl.status==="kept").forEach(cl=>{
+          k9++;
+          const [x0,y0,x1,y1]=cl.sourceBox;
+          const rx_=x0*540,ry_=y0*960,rw_=(x1-x0)*540,rh_=(y1-y0)*960;
+          el("rect",{x:rx_,y:ry_,width:rw_,height:rh_,rx:12,fill:"rgba(22,163,74,0.10)",stroke:"#22c55e","stroke-width":3},splitOverlay);
+          el("circle",{cx:rx_+14,cy:ry_+14,r:12,fill:"#15803d",stroke:"#fff","stroke-width":1.6},splitOverlay);
+          el("text",{x:rx_+14,y:ry_+18,"font-size":12,fill:"#fff","font-weight":700,"text-anchor":"middle"},splitOverlay).textContent=String(k9);
+        });
+        const sp9=el("g",{transform:"translate(110,16)"},splitOverlay);
+        el("rect",{x:0,y:0,width:320,height:24,rx:12,fill:"#15803d"},sp9);
+        el("text",{x:160,y:16,"font-size":11,fill:"#fff","font-weight":700,"text-anchor":"middle"},sp9).textContent="KEPT "+rep9.keptClusters+"/"+rep9.totalClusters+" ORBS · "+rep9.removedClusters+" REMOVED";
+      }else if(i===11){
+        lightGroup=el("g",{style:"mix-blend-mode:screen","pointer-events":"none"},target);
+        [[140,260,110],[390,390,120],[260,640,140]].forEach(([cx_,cy_,r_])=>el("circle",{cx:cx_,cy:cy_,r:r_,fill:"url(#grad-cyan)",opacity:.45},lightGroup));
+        lightOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        el("rect",{x:64,y:86,width:412,height:760,rx:18,fill:"rgba(245,158,11,0.08)",stroke:"#f59e0b","stroke-width":2,"stroke-dasharray":"6 4"},lightOverlay);
+      }else if(l.masks.includes("rigid")){
+        rigidOverlay=el("g",{opacity:0,"pointer-events":"none"},bound);
+        const rxBox=i===10?{x:14,y:545,width:512,height:400}:{x:38,y:120,width:464,height:700};
+        el("rect",{...rxBox,rx:14,fill:"rgba(217,70,47,0.12)",stroke:"#d9462f","stroke-width":2.5},rigidOverlay);
+      }
+    }
+
+    const ol=el("polygon",{fill:"none","stroke-linejoin":"round"},g);
+    g.onpointerenter=()=>{if(S.camT===0)S.hov=i};
+    g.onpointerleave=()=>{S.hov=-1};
+    g.onclick=e=>{
+      if(S.camT===1)return;
+      S.sel=S.sel===i?-1:i;
+      renderLayerPane();renderMaskInfo();
+      e.stopPropagation();
+    };
+    g.onkeydown=e=>{
+      if(S.camT===1)return;
+      if(e.key==="Enter"||e.key===" "){S.sel=S.sel===i?-1:i;renderLayerPane();renderMaskInfo();e.preventDefault();}
+    };
+    return{bev,top,rt,proj,ol,g,floatGrp,windNoren,windBlossomsTop,windBlossomsLow,windLantern,windBanner,windHb,windScarf,windCape,chartA,chartB,chartC,lightGroup,windOverlay,rigidOverlay,lightOverlay,splitOverlay,dofOverlay,dofRect,dofTag,staticParts,windParts,TR:[0,0],blurPx:0};
+  });
+
+  // Floating AmbientDust sparks across full 964x542.25 contain-blur Camera View for Astral
+  if(sc.id==="astral"){
+    dustGroup=el("g",{"clip-path":"url(#camFrameClip)",opacity:0,"pointer-events":"none"},svg);
+    for(let k=0;k<44;k++){
+      const x0=(k*97)%960+20,y0=(k*173)%540+10,r0=1.4+(k%3)*0.8;
+      const dot=el("circle",{cx:x0,cy:y0,r:r0,fill:k%4===0?"#ffe3b3":"#7ff3ec",opacity:.58},dustGroup);
+      dustParticles.push({dot,x0,y0,sp:12+(k%5)*4,ph:k*0.7});
+    }
+  }
+
+  // Viewport Framing Architectural Guide Overlay (visible when Masks -> Frame is active)
+  const frameOverlay=el("g",{"clip-path":"url(#camFrameClip)",opacity:0,"pointer-events":"none"},svg);
+
+  function drawFrameGuide(){
+    frameOverlay.innerHTML="";
+    if(sc.id==="samurai"){
+      el("rect",{x:Xc+6,y:Yc+6,width:Wc-12,height:Hc-12,rx:10,fill:"none",stroke:"#38bdf8","stroke-width":2,"stroke-dasharray":"8 5"},frameOverlay);
+      el("rect",{x:Xc+42,y:Yc+28,width:Wc-84,height:Hc-56,rx:6,fill:"none",stroke:"rgba(56,189,248,0.45)","stroke-width":1.4,"stroke-dasharray":"4 4"},frameOverlay);
+      const pill=el("g",{transform:"translate("+(Xc+26)+","+(Yc+Hc-44)+")"},frameOverlay);
+      el("rect",{x:0,y:0,width:338,height:26,rx:13,fill:"rgba(12,74,110,0.88)",stroke:"#38bdf8","stroke-width":1.2},pill);
+      el("text",{x:169,y:17,"font-size":11.5,fill:"#e0f2fe","font-weight":700,"text-anchor":"middle"},pill).textContent="16:9 NATIVE MATCH · 1.12x+ SAFE OVERSCAN";
+      return;
+    }
+    const fm=S.framing;
+    const w9=Hc*9/16,x9=500-w9/2;
+    el("rect",{x:Xc+4,y:Yc+4,width:Wc-8,height:Hc-8,rx:10,fill:"none",stroke:"#38bdf8","stroke-width":2,"stroke-dasharray":"8 5"},frameOverlay);
+    if(fm==="contain-blur"){
+      el("rect",{x:Xc+6,y:Yc+6,width:x9-Xc-8,height:Hc-12,fill:"rgba(2,132,199,0.14)",stroke:"rgba(56,189,248,0.35)","stroke-width":1},frameOverlay);
+      el("rect",{x:x9+w9+2,y:Yc+6,width:Xc+Wc-x9-w9-8,height:Hc-12,fill:"rgba(2,132,199,0.14)",stroke:"rgba(56,189,248,0.35)","stroke-width":1},frameOverlay);
+      el("rect",{x:x9,y:Yc+3,width:w9,height:Hc-6,rx:8,fill:"none",stroke:"#38bdf8","stroke-width":2.4},frameOverlay);
+      el("text",{x:(Xc+x9)/2,y:Yc+Hc/2,"font-size":12,fill:"#bae6fd","font-weight":700,"text-anchor":"middle"},frameOverlay).textContent="CONTAIN-BLUR WING";
+      el("text",{x:(x9+w9+Xc+Wc)/2,y:Yc+Hc/2,"font-size":12,fill:"#bae6fd","font-weight":700,"text-anchor":"middle"},frameOverlay).textContent="CONTAIN-BLUR WING";
+      el("text",{x:500,y:Yc+Hc-20,"font-size":11.5,fill:"#e0f2fe","font-weight":700,"text-anchor":"middle"},frameOverlay).textContent="9:16 APERTURE LOCK (0% CROP)";
+    }else if(fm==="smart-crop"){
+      const fy=Yc+Hc*0.462;
+      el("line",{x1:500-44,y1:fy,x2:500+44,y2:fy,stroke:"#38bdf8","stroke-width":1.8},frameOverlay);
+      el("line",{x1:500,y1:fy-44,x2:500,y2:fy+44,stroke:"#38bdf8","stroke-width":1.8},frameOverlay);
+      el("circle",{cx:500,cy:fy,r:34,fill:"rgba(56,189,248,0.10)",stroke:"#38bdf8","stroke-width":2,"stroke-dasharray":"5 4"},frameOverlay);
+      el("line",{x1:Xc+Wc-36,y1:Yc+66,x2:Xc+Wc-36,y2:Yc+Hc-66,stroke:"rgba(56,189,248,0.65)","stroke-width":3,"stroke-linecap":"round"},frameOverlay);
+      el("polygon",{points:(Xc+Wc-36)+","+(Yc+54)+" "+(Xc+Wc-42)+","+(Yc+68)+" "+(Xc+Wc-30)+","+(Yc+68),fill:"#38bdf8"},frameOverlay);
+      el("polygon",{points:(Xc+Wc-36)+","+(Yc+Hc-54)+" "+(Xc+Wc-42)+","+(Yc+Hc-68)+" "+(Xc+Wc-30)+","+(Yc+Hc-68),fill:"#38bdf8"},frameOverlay);
+      const pill=el("g",{transform:"translate("+(500-145)+","+(Yc+Hc-44)+")"},frameOverlay);
+      el("rect",{x:0,y:0,width:290,height:26,rx:13,fill:"rgba(12,74,110,0.9)",stroke:"#38bdf8","stroke-width":1.2},pill);
+      el("text",{x:145,y:17,"font-size":11.5,fill:"#e0f2fe","font-weight":700,"text-anchor":"middle"},pill).textContent="SMART PAN · HERO FOCUS (0.501, 0.462)";
+    }else{
+      el("rect",{x:x9,y:Yc+6,width:w9,height:Hc-12,fill:"none",stroke:"rgba(56,189,248,0.42)","stroke-width":1.5,"stroke-dasharray":"5 4"},frameOverlay);
+      [[340,260,"<- L8 HERO (-0.08) / L9 CHARTS (-0.12)"],[660,210,"L5 CONDUIT (+0.19) / L10 ORBS (+0.12) ->"],[270,390,"<- L6 STAIRS (-0.15)"]].forEach(([tx,ty,lbl])=>{
+        const p_=el("g",{transform:"translate("+tx+","+ty+")"},frameOverlay);
+        el("rect",{x:-125,y:-12,width:250,height:22,rx:11,fill:"rgba(12,74,110,0.88)",stroke:"#38bdf8","stroke-width":1},p_);
+        el("text",{x:0,y:3,"font-size":10.5,fill:"#e0f2fe","font-weight":700,"text-anchor":"middle"},p_).textContent=lbl;
+      });
+      const pill=el("g",{transform:"translate("+(500-165)+","+(Yc+Hc-44)+")"},frameOverlay);
+      el("rect",{x:0,y:0,width:330,height:26,rx:13,fill:"rgba(12,74,110,0.9)",stroke:"#38bdf8","stroke-width":1.2},pill);
+      el("text",{x:165,y:17,"font-size":11.5,fill:"#e0f2fe","font-weight":700,"text-anchor":"middle"},pill).textContent="WIDE STAGE · L0 BLEED + HORIZONTAL SPREADX";
+    }
+  }
+  drawFrameGuide();
+
+  // Dedicated Side-by-Side Raw vs Split Comparison View driven directly by split-components.mjs --report JSON
+  const splitCompareGroup=el("g",{"clip-path":"url(#camFrameClip)",opacity:0,"pointer-events":"none"},svg);
+  function drawSplitCompare(){
+    splitCompareGroup.innerHTML="";
+    if(!sc.containBlur)return;
+    el("rect",{x:Xc,y:Yc,width:Wc,height:Hc,fill:"#16192b"},splitCompareGroup);
+    const idxSplit=S.splitFocus===9?9:8;
+    const rep=SPLIT_REPORTS[idxSplit];
+    const rawHref=idxSplit===9?T_ASTRAL_RAW[1]:T_ASTRAL_RAW[0];
+    const keptHref=sc.images[idxSplit];
+    const ph=432,pw=ph*9/16,py=Yc+86,scP=ph/960;
+    const lx=148,rx=1000-148-pw;
+    const keptList=rep.clusters.filter(cl=>cl.status==="kept");
+    const rmList=rep.clusters.filter(cl=>cl.status==="removed");
+
+    const addPanel=(xPos,isAfter)=>{
+      const pill=el("g",{transform:"translate("+xPos+","+(py-30)+")"},splitCompareGroup);
+      el("rect",{x:0,y:0,width:pw,height:22,rx:11,fill:isAfter?"#15803d":"#5b21b6"},pill);
+      el("text",{x:pw/2,y:15,"font-size":10.2,fill:"#fff","font-weight":700,"text-anchor":"middle"},pill).textContent=isAfter?"AFTER · SPLIT RESULT ("+keptList.length+" KEPT)":"BEFORE · RAW ("+keptList.length+" KEPT / "+rmList.length+" RM)";
+      const wrap=el("g",{transform:"translate("+xPos+","+py+")"},splitCompareGroup);
+      el("rect",{x:0,y:0,width:pw,height:ph,rx:8,fill:"#0f1322",stroke:isAfter?"#22c55e":"#a855f7","stroke-width":2},wrap);
+      const inner=el("g",{transform:"scale("+scP.toFixed(5)+")"},wrap);
+      // Genuine L8 Suspended Telescope Lens behind BOTH panes at exact Hero coordinates (sc:0.34, ox:-0.15, oy:0.07)
+      const hCx=270-0.15*540,hCy=480+0.07*960;
+      el("image",{href:sc.images[7],x:0,y:0,width:540,height:960,opacity:isAfter?0.72:0.36,transform:"translate("+hCx+" "+hCy+") scale(0.34) translate(-270 -480)"},inner);
+      el("image",{href:isAfter?keptHref:rawHref,x:0,y:0,width:540,height:960,opacity:1},inner);
+
+      // Draw exact avoidBox hero exclusion zone on BOTH panels
+      if(rep.avoidBox){
+        const [ax0,ay0,ax1,ay1]=rep.avoidBox;
+        el("rect",{x:ax0*540,y:ay0*960,width:(ax1-ax0)*540,height:(ay1-ay0)*960,rx:10,fill:"none",stroke:"#fbbf24","stroke-width":2.4,"stroke-dasharray":"12 8",opacity:isAfter?0.55:0.85},inner);
+      }
+      // On BEFORE: red dashed X boxes strictly on removed clusters
+      if(!isAfter){
+        rmList.forEach(cl=>{
+          const [x0,y0,x1,y1]=cl.sourceBox;
+          const rx_=x0*540,ry_=y0*960,rw_=(x1-x0)*540,rh_=(y1-y0)*960;
+          el("rect",{x:rx_,y:ry_,width:rw_,height:rh_,rx:10,fill:"rgba(239,68,68,0.16)",stroke:"#f87171","stroke-width":3,"stroke-dasharray":"10 6"},inner);
+          el("circle",{cx:rx_+rw_-18,cy:ry_+18,r:16,fill:"#b91c1c",stroke:"#fff","stroke-width":2},inner);
+          el("text",{x:rx_+rw_-18,y:ry_+24,"font-size":18,fill:"#fff","font-weight":700,"text-anchor":"middle"},inner).textContent="×";
+        });
+      }
+      // On BOTH BEFORE & AFTER: exact matching numbered emerald boxes (1..N) for kept clusters
+      keptList.forEach((cl,idx_)=>{
+        const [x0,y0,x1,y1]=isAfter?cl.destBox:cl.sourceBox;
+        const rx_=x0*540,ry_=y0*960,rw_=(x1-x0)*540,rh_=(y1-y0)*960;
+        el("rect",{x:rx_,y:ry_,width:rw_,height:rh_,rx:10,fill:"rgba(34,197,94,0.08)",stroke:"#22c55e","stroke-width":3.2},inner);
+        el("circle",{cx:rx_+18,cy:ry_+18,r:16,fill:"#15803d",stroke:"#fff","stroke-width":2},inner);
+        el("text",{x:rx_+18,y:ry_+24,"font-size":17,fill:"#fff","font-weight":700,"text-anchor":"middle"},inner).textContent=String(idx_+1);
+      });
+    };
+    addPanel(lx,false);
+    addPanel(rx,true);
+    const mid=el("g",{transform:"translate(500,"+(py+ph/2)+")"},splitCompareGroup);
+    el("rect",{x:-98,y:-46,width:196,height:92,rx:12,fill:"rgba(15,23,42,0.92)",stroke:"rgba(255,255,255,0.20)","stroke-width":1.2},mid);
+    el("text",{x:0,y:-22,"font-size":11,fill:"#c084fc","font-weight":700,"text-anchor":"middle"},mid).textContent=idxSplit===8?"L9 · DRIFTING STAR CHARTS":"L10 · CONTAINMENT ORBS";
+    el("text",{x:0,y:-4,"font-size":11.5,fill:"#fff","font-weight":700,"text-anchor":"middle"},mid).textContent="split-components.mjs ->";
+    el("text",{x:0,y:14,"font-size":10.5,fill:"#86efac","font-weight":600,"text-anchor":"middle"},mid).textContent="Green 1-"+keptList.length+": Kept (1:1 exact)";
+    el("text",{x:0,y:30,"font-size":10.5,fill:"#fca5a5","font-weight":600,"text-anchor":"middle"},mid).textContent="Red × ("+rmList.length+"): Hits hero avoidBox";
+  }
+  drawSplitCompare();
+
+  // Red Eye Camera Carriage
+  const eyeGroup=el("g",{class:"eye-btn",tabindex:0,role:"button","aria-label":"Enter actual camera view"},svg);
+  const eyeRing=el("ellipse",{class:"eye-ring",rx:32,ry:18,fill:"none",stroke:"#d9462f","stroke-width":2,"stroke-dasharray":"4 4",opacity:0},eyeGroup);
+  const ey=["#ef6a52","#d9462f","#a8321f"].map(c=>el("polygon",{fill:c,stroke:c,"stroke-width":.6,"stroke-linejoin":"round"},eyeGroup));
+  const ey2=["#ef6a52","#d9462f","#a8321f"].map(c=>el("polygon",{fill:c,stroke:c,"stroke-width":.6,"stroke-linejoin":"round"},eyeGroup));
+  const lens=el("circle",{r:8.5,fill:"#fff",opacity:.9},eyeGroup);
+  const lens2=el("circle",{r:4.2,fill:"#1d242b"},eyeGroup);
+  const lensGlint=el("circle",{r:1.6,fill:"#fff",opacity:.9},eyeGroup);
+  const beam=el("line",{stroke:"#d9462f","stroke-width":1.4,"stroke-dasharray":"5 5",opacity:.65,"pointer-events":"none"},svg);
+  eyeGroup.onpointerenter=()=>{if(S.camT===0)S.eyeHov=true};
+  eyeGroup.onpointerleave=()=>{S.eyeHov=false};
+  eyeGroup.onclick=e=>{e.stopPropagation();setCameraMode(1);};
+  eyeGroup.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setCameraMode(1);}};
+
+  // Camera Viewfinder Overlay
+  const camOverlay=el("g",{opacity:0,"pointer-events":"none"},svg);
+  el("rect",{x:Xc,y:Yc,width:Wc,height:Hc,rx:12,ry:12,fill:"url(#camVig)"},camOverlay);
+  el("rect",{x:Xc,y:Yc,width:Wc,height:Hc,rx:12,ry:12,fill:"none",stroke:"rgba(255,255,255,.22)","stroke-width":1.5},camOverlay);
+  const mk=22,pad=18;
+  [
+    "M"+(Xc+pad)+","+(Yc+pad+mk)+" L"+(Xc+pad)+","+(Yc+pad)+" L"+(Xc+pad+mk)+","+(Yc+pad),
+    "M"+(Xc+Wc-pad-mk)+","+(Yc+pad)+" L"+(Xc+Wc-pad)+","+(Yc+pad)+" L"+(Xc+Wc-pad)+","+(Yc+pad+mk),
+    "M"+(Xc+pad)+","+(Yc+Hc-pad-mk)+" L"+(Xc+pad)+","+(Yc+Hc-pad)+" L"+(Xc+pad+mk)+","+(Yc+Hc-pad),
+    "M"+(Xc+Wc-pad-mk)+","+(Yc+Hc-pad)+" L"+(Xc+Wc-pad)+","+(Yc+Hc-pad)+" L"+(Xc+Wc-pad)+","+(Yc+Hc-pad-mk)
+  ].forEach(d=>el("path",{d,fill:"none",stroke:"rgba(255,255,255,.65)","stroke-width":1.6,"stroke-linecap":"round"},camOverlay));
+
+  const camBadge=el("g",{transform:"translate("+(Xc+pad+10)+","+(Yc+pad+6)+")"},camOverlay);
+  el("rect",{x:0,y:0,width:348,height:26,rx:13,fill:"rgba(17,23,31,.68)",stroke:"rgba(255,255,255,.16)","stroke-width":1},camBadge);
+  el("circle",{cx:14,cy:13,r:4,fill:"#d9462f"},camBadge);
+  const camHudText=el("text",{x:26,y:17,"font-size":11.5,fill:"#eef1f4","font-weight":600,"letter-spacing":"0.03em"},camBadge);
+  camHudText.textContent="LIVE CAMERA · DoF z "+sc.heroFocusDefault.toFixed(1);
+
+  const camExit=el("g",{class:"cam-exit",transform:"translate("+(Xc+Wc-pad-118)+","+(Yc+pad+6)+")",role:"button",tabindex:0,"aria-label":"Return to isometric loom"},camOverlay);
+  el("rect",{x:0,y:0,width:108,height:26,rx:13,fill:"rgba(17,23,31,.76)",stroke:"rgba(255,255,255,.28)","stroke-width":1},camExit);
+  const camExitTxt=el("text",{x:54,y:17,"font-size":12,fill:"#fff","font-weight":600,"text-anchor":"middle"},camExit);
+  camExitTxt.textContent="← Back to loom";
+  camExit.onclick=e=>{e.stopPropagation();setCameraMode(0);};
+  camExit.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setCameraMode(0);}};
+
+  const tag=el("g",{opacity:0,"pointer-events":"none"},svg);
+  const tr=el("rect",{height:26,rx:6,fill:"#1d242b"},tag);
+  const tt=el("text",{y:17,x:10,"font-size":13,fill:"#fff","font-weight":500},tag);
+
+  R={sc,fl,vpRect,camBackdrop,containGroup,camFrame9x16,dustGroup,dustParticles,frameOverlay,drawFrameGuide,splitCompareGroup,drawSplitCompare,isoBack,bg,dk,gr,ft,tk,dofAxis,dofMarker,dofLabel,rail,PL,eyeGroup,eyeRing,ey,ey2,lens,lens2,lensGlint,beam,camOverlay,camHudText,tag,tr,tt};
+
+  rebuildMoodButtons();
+  $("#sub").textContent=S.camT?sc.subCam:sc.subIdle;
+  syncHudUi();
+  renderMaskInfo();
+  renderLayerPane();
+}
+
+function layerMatchesFilter(i,mf){
+  if(mf==="none"||mf==="all"||mf==="dof"||mf==="frame")return true;
+  return SCENES[S.sceneIdx].layers[i].masks.includes(mf);
+}
+
+function setMaskFilter(mf){
+  S.maskFilter=S.maskFilter===mf&&mf!=="none"?"none":mf;
+  if(S.maskFilter==="wind"&&!S.windOn)S.windOn=true;
+  if(S.maskFilter==="light"&&!S.lightOn)S.lightOn=true;
+  if(S.maskFilter==="dof"&&!S.dofOn)S.dofOn=true;
+  syncHudUi();
+  renderMaskInfo();
+  renderLayerPane();
+}
+
+function renderMaskInfo(){
+  const box=$("#mask-info");
+  if(!box||!R)return;
+  const sc=R.sc;
+  const mf=S.maskFilter;
+  if(mf==="none"){
+    box.classList.remove("open");
+    box.dataset.kind="none";
+    return;
+  }
+  const meta=MASK_INFO[mf];
+  box.classList.add("open");
+  box.dataset.kind=mf;
+  $("#mask-dot").style.background=meta.color;
+  $("#mask-title-txt").textContent=meta.title;
+  $("#mask-desc").textContent=meta.desc;
+
+  const matched=[],excluded=[];
+  sc.layers.forEach((l,i)=>{
+    if(layerMatchesFilter(i,mf))matched.push({l,i});
+    else excluded.push("L"+(i+1)+" "+l.s);
+  });
+  $("#mask-count").textContent="Showing "+matched.length+" of "+sc.layers.length+" layers";
+  $("#mask-excluded").textContent=excluded.length?("Filtered out: "+excluded.join(", ")):"All "+sc.layers.length+" depth layers active";
+
+  const chipsBox=$("#mask-chips");
+  chipsBox.dataset.kind=mf;
+  chipsBox.innerHTML="";
+  if(mf==="split"){
+    if(!matched.length){
+      const hint=document.createElement("button");
+      hint.type="button";
+      hint.className="mask-chip sel";
+      hint.innerHTML='<b>No splits needed in 16:9 Scene 1</b><span>Switch to Page 2 (Astral 9:16) to inspect cohesive center-clearing splits -></span>';
+      hint.onclick=()=>flipToScene(1);
+      chipsBox.append(hint);
+      return;
+    }
+    const ui=document.createElement("div");
+    ui.className="split-compare-ui";
+    const tabs=document.createElement("div");
+    tabs.className="split-tabs";
+    matched.forEach(({l,i})=>{
+      const rpt=SPLIT_REPORTS[i];
+      const b=document.createElement("button");
+      b.type="button";
+      b.className="mask-chip"+(S.splitFocus===i?" sel":"");
+      b.innerHTML='<b>L'+(i+1)+' '+l.s+'</b><span>'+rpt.keptClusters+'/'+rpt.totalClusters+' kept · '+rpt.removedClusters+' removed</span>';
+      b.onclick=()=>{
+        S.splitFocus=i;
+        S.sel=i;
+        if(R.drawSplitCompare)R.drawSplitCompare();
+        renderMaskInfo();
+        renderLayerPane();
+      };
+      tabs.append(b);
+    });
+    if(S.camT===0){
+      const camCta=document.createElement("button");
+      camCta.type="button";
+      camCta.className="mask-chip";
+      camCta.innerHTML='<b>Inspect Before / After in Camera View -></b><span>Opens side-by-side full uncropped Raw vs Split view</span>';
+      camCta.onclick=()=>setCameraMode(1);
+      tabs.append(camCta);
+    }
+    ui.append(tabs);
+
+    const idxS=S.splitFocus===9?9:8;
+    const repS=SPLIT_REPORTS[idxS];
+    const keptSList=repS.clusters.filter(c=>c.status==="kept");
+    const rmSList=repS.clusters.filter(c=>c.status==="removed");
+    const beforeOv=rmSList.map(c=>{const[x0,y0,x1,y1]=c.sourceBox;return'<rect x="'+(x0*540).toFixed(0)+'" y="'+(y0*960).toFixed(0)+'" width="'+((x1-x0)*540).toFixed(0)+'" height="'+((y1-y0)*960).toFixed(0)+'" fill="rgba(239,68,68,.18)" stroke="#f87171" stroke-width="10" stroke-dasharray="28 18"/>';}).join("")+
+      keptSList.map(c=>{const[x0,y0,x1,y1]=c.sourceBox;return'<rect x="'+(x0*540).toFixed(0)+'" y="'+(y0*960).toFixed(0)+'" width="'+((x1-x0)*540).toFixed(0)+'" height="'+((y1-y0)*960).toFixed(0)+'" fill="none" stroke="#22c55e" stroke-width="12"/>';}).join("");
+    const afterOv=keptSList.map(c=>{const[x0,y0,x1,y1]=c.destBox;return'<rect x="'+(x0*540).toFixed(0)+'" y="'+(y0*960).toFixed(0)+'" width="'+((x1-x0)*540).toFixed(0)+'" height="'+((y1-y0)*960).toFixed(0)+'" fill="none" stroke="#22c55e" stroke-width="12"/>';}).join("");
+    const rawS=idxS===9?T_ASTRAL_RAW[1]:T_ASTRAL_RAW[0];
+    const keptS=sc.images[idxS];
+    const mini=document.createElement("div");
+    mini.className="split-mini-pair";
+    mini.innerHTML=
+      '<div class="split-thumb before"><svg viewBox="0 0 540 960"><image href="'+rawS+'" width="540" height="960"/>'+beforeOv+'</svg><span>Before (Raw)</span></div>'+
+      '<span style="font-weight:700;color:var(--mu);font-size:14px">-></span>'+
+      '<div class="split-thumb after"><svg viewBox="0 0 540 960"><image href="'+keptS+'" width="540" height="960"/>'+afterOv+'</svg><span>After (Split)</span></div>'+
+      '<div style="font-size:12px;color:var(--mu);max-width:440px"><b style="color:var(--ink);display:block;margin-bottom:2px">L'+(idxS+1)+' · '+sc.layers[idxS].n+'</b>'+sc.layers[idxS].maskDetail.split+'</div>';
+    ui.append(mini);
+    chipsBox.append(ui);
+    return;
+  }
+  if(mf==="frame"){
+    if(!sc.containBlur){
+      const b1=document.createElement("button");
+      b1.type="button";b1.className="mask-chip";
+      b1.innerHTML='<b>Native 16:9 Ratio Match</b><span>Scene 1 matches 16:9 viewport directly. Flip to Page 2 (9:16) to compare Cinema Fit, Smart Pan &amp; Wide Stage -></span>';
+      b1.onclick=()=>flipToScene(1);
+      chipsBox.append(b1);
+      return;
+    }
+    ["contain-blur","smart-crop","wide-stage"].forEach(fm=>{
+      const fmMeta=FRAMING_META[fm];
+      const chip=document.createElement("button");
+      chip.type="button";
+      chip.className="mask-chip"+(S.framing===fm?" sel":"");
+      chip.innerHTML='<b>'+fmMeta.name+' · '+fmMeta.badge+'</b><span>'+fmMeta.desc+'</span>';
+      chip.onclick=()=>{setFramingMode(fm);};
+      chipsBox.append(chip);
+    });
+    if(S.camT===0){
+      const cta=document.createElement("button");
+      cta.type="button";cta.className="mask-chip";
+      cta.innerHTML='<b>View Live Framing</b><span>Enter Camera View to inspect 16:9 viewport guides -></span>';
+      cta.onclick=()=>setCameraMode(1);
+      chipsBox.append(cta);
+    }
+    return;
+  }
+  matched.forEach(({l,i})=>{
+    const chip=document.createElement("button");
+    chip.type="button";
+    chip.className="mask-chip"+(S.sel===i?" sel":"");
+    if(mf==="dof"){
+      const dist=Math.abs(l.z-S.focalZ);
+      const b=R.PL[i].blurPx;
+      chip.innerHTML='<b>L'+(i+1)+' '+l.s+' <em style="font-style:normal;color:var(--mu);font-weight:600">z '+l.z+'</em></b><span>Δ '+dist.toFixed(1)+' · '+(b<0.22?"IN FOCUS":b.toFixed(1)+"px blur")+'</span>';
+    }else{
+      const info=mf==="all"?l.masks.filter(m=>m!=="dof").map(m=>m.toUpperCase()).join(" · "):(l.maskDetail[mf]||l.role);
+      chip.innerHTML='<b>L'+(i+1)+' '+l.s+'</b><span>'+info+'</span>';
+    }
+    chip.onclick=()=>{
+      if(mf==="dof"){
+        S.focusAuto=false;
+        S.manualFocalZ=l.z;
+        syncHudUi();
+        renderMaskInfo();
+      }else{
+        S.sel=S.sel===i?-1:i;
+        renderMaskInfo();
+        renderLayerPane();
+      }
+    };
+    chipsBox.append(chip);
+  });
+}
+
+function rebuildMoodButtons(){
+  const rmBox=$("#rm");
+  rmBox.innerHTML="";
+  const sc=SCENES[S.sceneIdx];
+  sc.moods.forEach((m,i)=>{
+    const b=document.createElement("button");
+    b.type="button";
+    b.innerHTML='<i class="dot" style="background:'+m.c+'"></i>'+m.n;
+    b.setAttribute("aria-pressed",String(i===S.mood));
+    b.onclick=()=>{
+      S.mood=i;
+      const val=sc.moods[i].m.join(" ");
+      R.fl.forEach(f=>f.cm.setAttribute("values",val));
+      [...rmBox.children].forEach((ch,ci)=>ch.setAttribute("aria-pressed",String(ci===i)));
+    };
+    rmBox.append(b);
+  });
+}
+
+function syncNavPos(){
+  const st=document.querySelector(".stage");
+  if(!st)return;
+  const cy=st.offsetTop+st.offsetHeight/2;
+  ["#btn-prev-page","#btn-next-page"].forEach(sel=>{
+    const el_=$(sel);
+    if(el_)el_.style.top=cy.toFixed(1)+"px";
+  });
+}
+
+function syncHudUi(){
+  const hasWind=!!(R&&R.sc.layers.some(l=>(l.masks||[]).includes("wind")));
+  const hasRigid=!!(R&&R.sc.layers.some(l=>(l.masks||[]).includes("rigid")));
+  const hasLight=!!(R&&R.sc.layers.some(l=>(l.masks||[]).includes("light")));
+  const hasDof=!!(R&&R.sc.layers.some(l=>(l.masks||[]).includes("dof")));
+  const hasFraming=!!(R&&R.sc.id==="astral");
+  const hasSplit=!!(R&&R.sc.layers.some(l=>(l.masks||[]).includes("split")));
+  const showFramingInBar=hasFraming&&S.camT===1;
+  $("#hud-loom").setAttribute("aria-pressed",String(S.camT===0));
+  $("#hud-cam").setAttribute("aria-pressed",String(S.camT===1));
+  $("#grp-stack").hidden=showFramingInBar;
+  $("#grp-framing").hidden=!showFramingInBar;
+  $("#tray-framing-grp").hidden=!hasFraming;
+  const bWind=document.querySelector('[data-mask="wind"]');
+  const bRigid=document.querySelector('[data-mask="rigid"]');
+  const bLight=document.querySelector('[data-mask="light"]');
+  const bDof=document.querySelector('[data-mask="dof"]');
+  const bSplit=document.querySelector('[data-mask="split"]');
+  const bFrame=document.querySelector('[data-mask="frame"]');
+  if(bWind)bWind.hidden=!hasWind;
+  if(bRigid)bRigid.hidden=!hasRigid;
+  if(bLight)bLight.hidden=!hasLight;
+  if(bDof)bDof.hidden=!hasDof;
+  if(bSplit)bSplit.hidden=!hasSplit;
+  if(bFrame)bFrame.hidden=!hasFraming;
+  const fxWind=$("#btn-wind");
+  if(fxWind)fxWind.hidden=!hasWind;
+  // Sync Fullscreen floating bar & backdrop tone
+  const fsBtn=$("#btn-fullscreen");
+  if(fsBtn)fsBtn.setAttribute("aria-pressed",String(S.fs));
+  document.body.classList.toggle("pb-is-fs",S.fs);
+  document.body.classList.toggle("fs-loom",S.fs&&S.camT===0);
+  document.body.classList.toggle("fs-astral",S.fs&&S.camT===1&&hasFraming);
+  const fsLbl=$("#fs-label");
+  if(fsLbl&&R)fsLbl.textContent=R.sc.fig+" · "+(S.camT===1?"Camera":"Loom");
+  const fsCam=$("#fs-cam-toggle");
+  if(fsCam)fsCam.textContent=S.camT===1?"Loom":"Camera";
+  const fsFr=$("#fs-framing");
+  if(fsFr)fsFr.hidden=!showFramingInBar;
+  const fsPrev=$("#fs-prev"),fsNext=$("#fs-next");
+  if(fsPrev)fsPrev.disabled=S.sceneIdx===0;
+  if(fsNext)fsNext.disabled=S.sceneIdx===SCENES.length-1;
+  const kh=$("#kbd-hint");
+  if(kh){
+    kh.innerHTML=hasFraming
+      ?'Keys: <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> tilt &middot; <kbd>[</kbd><kbd>]</kbd> flip page &middot; <kbd>C</kbd> camera &middot; <kbd>G</kbd> fullscreen &middot; <kbd>W</kbd> wind &middot; <kbd>L</kbd> light &middot; <kbd>1</kbd>–<kbd>6</kbd> masks &middot; <kbd>F</kbd> framing &middot; <kbd>H</kbd> controls &middot; <kbd>Space</kbd> stack'
+      :'Keys: <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> tilt &middot; <kbd>[</kbd><kbd>]</kbd> flip page &middot; <kbd>C</kbd> camera &middot; <kbd>G</kbd> fullscreen &middot; <kbd>W</kbd> wind &middot; <kbd>L</kbd> light &middot; <kbd>1</kbd>–<kbd>4</kbd> masks &middot; <kbd>H</kbd> controls &middot; <kbd>Space</kbd> stack';
+  }
+  document.querySelectorAll("[data-stack]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.stack===S.stackMode)));
+  document.querySelectorAll("[data-framing]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.framing===S.framing)));
+  document.querySelectorAll("[data-dp]").forEach(b=>b.setAttribute("aria-pressed",String(Math.abs(parseFloat(b.dataset.dp)-S.depthScale)<0.02)));
+  document.querySelectorAll("[data-mask]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mask===S.maskFilter)));
+  requestAnimationFrame(syncNavPos);
+  $("#btn-wind").setAttribute("aria-pressed",String(S.windOn));
+  $("#btn-light").setAttribute("aria-pressed",String(S.lightOn));
+  $("#btn-dof").setAttribute("aria-pressed",String(S.dofOn));
+  $("#btn-focus-mode").setAttribute("aria-pressed",String(!S.focusAuto));
+  $("#btn-focus-mode").textContent=S.focusAuto?"Auto DoF":"Locked Z";
+  $("#sl-depth").value=S.depthScale; $("#val-depth").textContent=S.depthScale.toFixed(2)+"x";
+  $("#sl-wind").value=S.windStrength; $("#val-wind").textContent=(S.windOn?S.windStrength:0).toFixed(2)+"x";
+  $("#sl-light").value=S.lightStrength; $("#val-light").textContent=(S.lightOn?S.lightStrength:0).toFixed(2)+"x";
+  $("#sl-bokeh").value=S.bokehScale; $("#val-bokeh").textContent=(S.dofOn?S.bokehScale:0).toFixed(1)+" px";
+  $("#sl-focus").value=S.manualFocalZ; $("#val-focus").textContent=S.focusAuto?"Auto":("z "+S.manualFocalZ.toFixed(0));
+}
+
+function renderLayerPane(){
+  const pane=$("#pane-layers");
+  if(!pane||!R)return;
+  pane.innerHTML="";
+  R.sc.layers.forEach((l,i)=>{
+    const row=document.createElement("div");
+    const match=layerMatchesFilter(i,S.maskFilter);
+    row.className="l-row"+(S.sel===i?" sel":"")+(S.vis[i]&&match?"":" dim");
+    const badges=l.masks.filter(m=>m!=="dof").map(m=>'<button type="button" class="badge '+m+'" data-jump="'+m+'" title="Filter only '+m+' layers">'+m.toUpperCase()+'</button>').join("");
+    row.innerHTML='<div class="l-meta"><b>L'+(i+1)+'. '+l.n+'</b><span>z '+l.z+' · pf '+l.pf+' · '+l.em+'</span></div><div class="l-badges">'+badges+'<button type="button" class="badge vis" data-vis="1">'+(!match?"Filtered":S.vis[i]?"Hide":"Show")+'</button></div>';
+    row.querySelectorAll("[data-jump]").forEach(b=>{
+      b.onclick=e=>{e.stopPropagation();setMaskFilter(b.dataset.jump);};
+    });
+    row.querySelector("[data-vis]").onclick=e=>{
+      e.stopPropagation();
+      S.vis[i]=!S.vis[i];
+      renderLayerPane();
+    };
+    row.onclick=()=>{
+      S.sel=S.sel===i?-1:i;
+      if(S.camT===1)setCameraMode(0);
+      renderLayerPane();renderMaskInfo();
+    };
+    pane.append(row);
+  });
+}
+
+function syncHash(){
+  if(!history.replaceState)return;
+  const parts=[];
+  if(S.sceneIdx===1)parts.push("astral");
+  if(S.camT===1)parts.push("camera");
+  history.replaceState(null,"",parts.length?("#"+parts.join("-")):(location.pathname+location.search));
+}
+
+function setCameraMode(v){
+  const next=v?1:0;
+  if(S.camT===next)return;
+  S.camT=next;
+  if(next===1){S.sel=-1;S.hov=-1;S.eyeHov=false;}
+  syncHudUi();
+  renderMaskInfo();
+  $("#sub").textContent=next?R.sc.subCam:R.sc.subIdle;
+  syncHash();
+}
+
+// Two-Phase 3D Book Page-Flip Animation between Scene 0 and Scene 1 (zero horizontal overflow)
+function flipToScene(targetIdx){
+  if(targetIdx<0||targetIdx>=SCENES.length||targetIdx===S.sceneIdx||S.isFlipping)return;
+  const dir=targetIdx>S.sceneIdx?1:-1;
+  if(rm){
+    buildScene(targetIdx);syncHash();return;
+  }
+  S.isFlipping=true;
+  const wrap=$("#book-wrap"),card=$("#book-card");
+
+  const clone=card.cloneNode(true);
+  const cSvg=clone.querySelector("svg");
+  if(cSvg){
+    cSvg.querySelectorAll("[id]").forEach(n=>{
+      const oldId=n.id,newId="lf_"+oldId;
+      n.id=newId;
+      cSvg.querySelectorAll('[filter="url(#'+oldId+')"]').forEach(el_=>el_.setAttribute("filter","url(#"+newId+")"));
+      cSvg.querySelectorAll('[clip-path="url(#'+oldId+')"]').forEach(el_=>el_.setAttribute("clip-path","url(#"+newId+")"));
+      cSvg.querySelectorAll('[fill="url(#'+oldId+')"]').forEach(el_=>el_.setAttribute("fill","url(#"+newId+")"));
+    });
+  }
+  clone.removeAttribute("id");
+  clone.querySelectorAll("[id]").forEach(n=>{if(!n.id.startsWith("lf_"))n.removeAttribute("id");});
+  const rect=card.getBoundingClientRect();
+  clone.style.width=rect.width+"px";
+  clone.style.height=rect.height+"px";
+
+  const leaf=document.createElement("div");
+  leaf.className="flip-leaf "+(dir>0?"fwd-out":"back-out");
+  leaf.append(clone);
+
+  card.style.visibility="hidden";
+  wrap.append(leaf);
+
+  const runPhase2=()=>{
+    leaf.remove();
+    buildScene(targetIdx);
+    syncHash();
+    card.style.visibility="";
+    const inCls=dir>0?"turn-in-fwd":"turn-in-back";
+    card.classList.add(inCls);
+    const done=()=>{card.classList.remove(inCls);S.isFlipping=false;};
+    card.addEventListener("animationend",e=>{if(e.target===card)done();},{once:true});
+    setTimeout(()=>{if(S.isFlipping)done();},420);
+  };
+  let phase2Started=false;
+  leaf.addEventListener("animationend",e=>{if(e.target===leaf&&!phase2Started){phase2Started=true;runPhase2();}},{once:true});
+  setTimeout(()=>{if(!phase2Started){phase2Started=true;runPhase2();}},380);
+}
+
+function setFullscreenMode(on){
+  const next=!!on;
+  if(S.fs===next)return;
+  S.fs=next;
+  syncHudUi();
+  const fsTarget=document.getElementById("book-wrap")||document.documentElement;
+  if(next){
+    if(!document.fullscreenElement&&fsTarget.requestFullscreen){
+      fsTarget.requestFullscreen().catch(()=>{});
+    }
+  }else if(document.fullscreenElement&&document.exitFullscreen){
+    document.exitFullscreen().catch(()=>{});
+  }
+}
+document.addEventListener("fullscreenchange",()=>{
+  if(!document.fullscreenElement&&S.fs){S.fs=false;syncHudUi();}
+});
+$("#btn-fullscreen").onclick=()=>setFullscreenMode(!S.fs);
+$("#fs-exit").onclick=()=>setFullscreenMode(false);
+$("#fs-prev").onclick=()=>flipToScene(S.sceneIdx-1);
+$("#fs-next").onclick=()=>flipToScene(S.sceneIdx+1);
+$("#fs-cam-toggle").onclick=()=>setCameraMode(S.camT?0:1);
+
+$("#btn-prev-page").onclick=()=>flipToScene(S.sceneIdx-1);
+$("#btn-next-page").onclick=()=>flipToScene(S.sceneIdx+1);
+$("#btn-prev-inline").onclick=()=>flipToScene(S.sceneIdx-1);
+$("#btn-next-inline").onclick=()=>flipToScene(S.sceneIdx+1);
+addEventListener("resize",syncNavPos);
+if(window.ResizeObserver){new ResizeObserver(syncNavPos).observe(document.querySelector(".stage"));}
+$("#hud-loom").onclick=()=>setCameraMode(0);
+$("#hud-cam").onclick=()=>setCameraMode(1);
+document.querySelectorAll("[data-stack]").forEach(b=>{
+  b.onclick=()=>{
+    S.stackMode=b.dataset.stack;
+    S.gT=S.stackMode==="sep"?R.sc.gSep:R.sc.gTog;
+    if(S.camT===1)setCameraMode(0);
+    syncHudUi();
+  };
+});
+document.querySelectorAll("[data-dp]").forEach(b=>{
+  b.onclick=()=>{S.depthScale=parseFloat(b.dataset.dp);syncHudUi();};
+});
+document.querySelectorAll("[data-mask]").forEach(b=>{
+  b.onclick=()=>setMaskFilter(b.dataset.mask);
+});
+$("#btn-mask-clear").onclick=()=>setMaskFilter("none");
+function setFramingMode(fm){
+  if(!["contain-blur","smart-crop","wide-stage"].includes(fm))return;
+  S.framing=fm;
+  if(R&&R.drawFrameGuide)R.drawFrameGuide();
+  if(R&&R.sc.containBlur&&S.camT===0)setCameraMode(1);
+  syncHudUi();
+  if(S.maskFilter==="frame")renderMaskInfo();
+}
+
+$("#btn-wind").onclick=()=>{S.windOn=!S.windOn;syncHudUi();};
+$("#btn-light").onclick=()=>{S.lightOn=!S.lightOn;syncHudUi();};
+$("#btn-dof").onclick=()=>{S.dofOn=!S.dofOn;syncHudUi();};
+document.querySelectorAll("[data-framing]").forEach(b=>{
+  b.onclick=()=>setFramingMode(b.dataset.framing);
+});
+$("#btn-studio").onclick=()=>{
+  const d=$("#hud-drawer"),open=!d.classList.contains("open");
+  d.classList.toggle("open",open);
+  $("#btn-studio").setAttribute("aria-pressed",String(open));
+  $("#btn-studio").setAttribute("aria-expanded",String(open));
+};
+$("#btn-focus-mode").onclick=()=>{
+  S.focusAuto=!S.focusAuto;
+  if(!S.focusAuto)S.manualFocalZ=Math.round(S.focalZ);
+  syncHudUi();renderMaskInfo();
+};
+$("#sl-depth").oninput=e=>{S.depthScale=parseFloat(e.target.value);syncHudUi();};
+$("#sl-wind").oninput=e=>{S.windStrength=parseFloat(e.target.value);if(S.windStrength>0)S.windOn=true;syncHudUi();};
+$("#sl-light").oninput=e=>{S.lightStrength=parseFloat(e.target.value);if(S.lightStrength>0)S.lightOn=true;syncHudUi();};
+$("#sl-bokeh").oninput=e=>{S.bokehScale=parseFloat(e.target.value);if(S.bokehScale>0)S.dofOn=true;syncHudUi();};
+$("#sl-focus").oninput=e=>{S.manualFocalZ=parseFloat(e.target.value);S.focusAuto=false;syncHudUi();renderMaskInfo();};
+$("#btn-reset-hud").onclick=()=>{
+  const sc=R.sc;
+  S.depthScale=1;S.windOn=true;S.windStrength=1;S.lightOn=true;S.lightStrength=1;
+  S.dofOn=true;S.bokehScale=sc.bokehDefault;S.focusAuto=true;S.maskFilter="none";
+  S.stackMode="sep";S.framing="contain-blur";S.gT=sc.gSep;if(R.drawFrameGuide)R.drawFrameGuide();
+  S.mood=0;R.fl.forEach(f=>f.cm.setAttribute("values",sc.moods[0].m.join(" ")));
+  [...$("#rm").children].forEach((ch,ci)=>ch.setAttribute("aria-pressed",String(ci===0)));
+  S.vis=sc.layers.map(()=>true);
+  syncHudUi();renderMaskInfo();renderLayerPane();
+};
+
+// Gyroscope support
+function onDeviceOrientation(e){
+  if(e.beta==null||e.gamma==null)return;
+  if(S.nBeta===null){S.nBeta=e.beta;S.nGamma=e.gamma;}
+  S.tx=clamp((e.gamma-S.nGamma)/28,-1,1);
+  S.ty=clamp((e.beta-S.nBeta)/28,-1,1);
+  S.idle=false;S.last=performance.now();
+}
+(function setupTiltControls(){
+  if(!("DeviceOrientationEvent" in window)||!(matchMedia("(pointer:coarse)").matches||navigator.maxTouchPoints>0))return;
+  const grp=$("#grp-view");
+  const btnGyro=document.createElement("button");
+  btnGyro.type="button";btnGyro.className="chip-btn";btnGyro.textContent="Enable tilt";btnGyro.setAttribute("aria-pressed","false");
+  const btnRecenter=document.createElement("button");
+  btnRecenter.type="button";btnRecenter.className="chip-btn";btnRecenter.textContent="Recenter";btnRecenter.hidden=true;
+  btnGyro.onclick=async()=>{
+    if(!S.gyro){
+      if(typeof DeviceOrientationEvent.requestPermission==="function"){
+        try{if((await DeviceOrientationEvent.requestPermission())!=="granted")return;}catch{return;}
+      }
+      S.gyro=true;S.nBeta=null;S.nGamma=null;
+      addEventListener("deviceorientation",onDeviceOrientation,{passive:true});
+    }else{
+      S.gyro=false;removeEventListener("deviceorientation",onDeviceOrientation);
+    }
+    btnGyro.setAttribute("aria-pressed",String(S.gyro));
+    btnGyro.textContent=S.gyro?"Tilt active":"Enable tilt";
+    btnRecenter.hidden=!S.gyro;
+  };
+  btnRecenter.onclick=()=>{S.nBeta=null;S.nGamma=null;};
+  grp.append(btnGyro,btnRecenter);
+})();
+
+svg.addEventListener("pointermove",e=>{
+  if(S.gyro)return;
+  const r=svg.getBoundingClientRect();
+  S.tx=clamp(((e.clientX-r.left)/r.width-.5)*2,-1,1);
+  S.ty=clamp(((e.clientY-r.top)/r.height-.5)*2,-1,1);
+  S.idle=false;S.last=performance.now();
+});
+svg.addEventListener("pointerleave",()=>{S.last=performance.now();});
+svg.addEventListener("click",()=>{if(S.camT===0)S.sel=-1;});
+
+addEventListener("keydown",e=>{
+  if(e.target&&e.target.matches("input,textarea"))return;
+  const k=e.key;
+  if(k==="ArrowLeft"||k==="ArrowRight"){S.tx=clamp(S.tx+(k==="ArrowRight"?.22:-.22),-1,1);S.idle=false;S.last=performance.now();e.preventDefault();}
+  else if(k==="ArrowUp"||k==="ArrowDown"){S.ty=clamp(S.ty+(k==="ArrowDown"?.22:-.22),-1,1);S.idle=false;S.last=performance.now();e.preventDefault();}
+  else if(k==="["||k==="PageUp"){flipToScene(S.sceneIdx-1);e.preventDefault();}
+  else if(k==="]"||k==="PageDown"){flipToScene(S.sceneIdx+1);e.preventDefault();}
+  else if(k==="c"||k==="C"){setCameraMode(S.camT?0:1);}
+  else if(k==="g"||k==="G"){setFullscreenMode(!S.fs);}
+  else if(k==="Escape"){if(S.fs)setFullscreenMode(false);else if(S.maskFilter!=="none")setMaskFilter("none");else if(S.camT===1)setCameraMode(0);else S.sel=-1;}
+  else if(k===" "&&document.activeElement===document.body){
+    S.stackMode=S.stackMode==="sep"?"tog":"sep";
+    S.gT=S.stackMode==="sep"?R.sc.gSep:R.sc.gTog;
+    syncHudUi();if(S.camT===1)setCameraMode(0);e.preventDefault();
+  }
+  else if(k==="m"||k==="M"){
+    const sc=R.sc;S.mood=(S.mood+1)%sc.moods.length;
+    const val=sc.moods[S.mood].m.join(" ");R.fl.forEach(f=>f.cm.setAttribute("values",val));
+    [...$("#rm").children].forEach((ch,ci)=>ch.setAttribute("aria-pressed",String(ci===S.mood)));
+  }
+  else if(k==="w"||k==="W"){S.windOn=!S.windOn;syncHudUi();}
+  else if(k==="l"||k==="L"){S.lightOn=!S.lightOn;syncHudUi();}
+  else if(k==="b"||k==="B"){S.dofOn=!S.dofOn;syncHudUi();}
+  else if(k==="h"||k==="H"){$("#btn-studio").click();}
+  else if(k==="0"){setMaskFilter("none");}
+  else if(k==="1"){if(R&&R.sc.layers.some(l=>(l.masks||[]).includes("wind")))setMaskFilter("wind");}
+  else if(k==="2"){if(R&&R.sc.layers.some(l=>(l.masks||[]).includes("rigid")))setMaskFilter("rigid");}
+  else if(k==="3"){if(R&&R.sc.layers.some(l=>(l.masks||[]).includes("light")))setMaskFilter("light");}
+  else if(k==="4"){if(R&&R.sc.layers.some(l=>(l.masks||[]).includes("dof")))setMaskFilter("dof");}
+  else if(k==="5"){if(R&&R.sc.layers.some(l=>l.masks.includes("split")))setMaskFilter("split");}
+  else if(k==="6"){if(R&&R.sc.containBlur)setMaskFilter("frame");}
+  else if(k==="f"||k==="F"){
+    if(R&&R.sc.containBlur){
+      const order=["contain-blur","smart-crop","wide-stage"];
+      setFramingMode(order[(order.indexOf(S.framing)+1)%order.length]);
+    }
+  }
+  else if(k==="r"||k==="R"){S.nBeta=null;S.nGamma=null;S.tx=0;S.ty=0;S.idle=false;S.last=performance.now();}
+});
+
+let B=[0,0];
+const P=(x,y,z=0)=>[B[0]+x*U[0]+y*V[0],B[1]+x*U[1]+y*V[1]-z];
+function box(x,y,w,d,z0,z1){
+  return[
+    [P(x,y,z1),P(x+w,y,z1),P(x+w,y+d,z1),P(x,y+d,z1)],
+    [P(x,y+d,z1),P(x+w,y+d,z1),P(x+w,y+d,z0),P(x,y+d,z0)],
+    [P(x+w,y,z1),P(x+w,y+d,z1),P(x+w,y+d,z0),P(x+w,y,z0)]
+  ];
+}
+
+buildScene(initScene);
+
+let prevNow=performance.now(),fr=0;
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)prevNow=performance.now();});
+
+function tick(now){
+  requestAnimationFrame(tick);
+  if(document.hidden||!R||(!S.fs&&!window.__pbInView))return;
+
+  const sc=R.sc,L=sc.layers,nL=L.length;
+  const dt=Math.min((now-prevNow)/1000,0.05);
+  prevNow=now;
+  const t=rm?0:now/1000;
+
+  if(!S.gyro&&(S.idle||now-S.last>3800)&&!rm){
+    S.tx=Math.sin(t*.55)*.78;
+    S.ty=Math.cos(t*.42)*.55;
+  }
+
+  const kSmooth=1-Math.exp(-6.5*dt);
+  const kStack=1-Math.exp(-7.5*dt);
+  S.px+=(S.tx-S.px)*kSmooth;
+  S.py+=(S.ty-S.py)*kSmooth;
+  S.g+=(S.gT-S.g)*kStack;
+
+  if(rm){S.cam=S.camT;S.camV=0;}
+  else{
+    const disp=S.camT-S.cam,accel=disp*76-S.camV*17.4;
+    S.camV+=accel*dt;S.cam+=S.camV*dt;
+    if(Math.abs(disp)<0.0004&&Math.abs(S.camV)<0.0004){S.cam=S.camT;S.camV=0;}
+  }
+  const c=clamp(S.cam,0,1),g=S.g;
+  const Wp=sc.loomW,Hp=sc.loomH,M=sc.deckM,TH=9;
+
+  const clipT=clamp((c-0.06)/0.94,0,1);
+  const clipEase=clipT*clipT*(3-2*clipT);
+  const vbH=lerp(660,VbCam,clipEase).toFixed(2);
+  if(S.lastVbH!==vbH){svg.setAttribute("viewBox","0 0 1000 "+vbH);S.lastVbH=vbH;}
+
+  // Clip width tapers to 9:16 inner lens in contain-blur or opens to full 964x542.25 in smart-crop / wide-stage / 16:9
+  const isContain=sc.containBlur&&S.framing==="contain-blur";
+  const containAspect=sc.plateW/sc.plateH;
+  const camRectW=isContain?Hc*containAspect:Wc;
+  const camRectX=(1000-camRectW)/2;
+  R.vpRect.setAttribute("x",(camRectX*clipEase).toFixed(2));
+  R.vpRect.setAttribute("y",(Yc*clipEase).toFixed(2));
+  R.vpRect.setAttribute("width",lerp(1000,camRectW,clipEase).toFixed(2));
+  R.vpRect.setAttribute("height",lerp(660,Hc,clipEase).toFixed(2));
+  const rx=((isContain?8:12)*clipEase).toFixed(2);
+  R.vpRect.setAttribute("rx",rx);R.vpRect.setAttribute("ry",rx);
+
+  const isoAlpha=clamp(1-c*1.55,0,1);
+  const eyeAlpha=clamp(1-c*1.85,0,1);
+  const camAlpha=clamp((c-0.42)/0.58,0,1);
+  const isCamSplit=sc.containBlur&&S.maskFilter==="split"&&camAlpha>0.05;
+  R.isoBack.setAttribute("opacity",isoAlpha.toFixed(3));
+  R.camBackdrop.setAttribute("opacity",clamp(c*1.25,0,1).toFixed(3));
+  if(R.containGroup)R.containGroup.setAttribute("opacity",(isContain&&!isCamSplit?clamp(c*1.25,0,1):0).toFixed(3));
+  if(R.camFrame9x16)R.camFrame9x16.setAttribute("opacity",(isContain&&!isCamSplit?camAlpha:0).toFixed(3));
+  if(R.frameOverlay)R.frameOverlay.setAttribute("opacity",(S.maskFilter==="frame"?camAlpha:0).toFixed(3));
+  if(R.splitCompareGroup)R.splitCompareGroup.setAttribute("opacity",(isCamSplit?camAlpha:0).toFixed(3));
+  if(R.dustGroup){
+    R.dustGroup.setAttribute("opacity",(isCamSplit?0.12:camAlpha*(S.lightOn?1:0.25)).toFixed(3));
+    if(camAlpha>0.05&&!rm){
+      R.dustParticles.forEach(pt=>{
+        const yy=((pt.y0-t*pt.sp)%540+540)%540;
+        const xx=pt.x0+Math.sin(t*1.1+pt.ph)*8+S.px*24;
+        pt.dot.setAttribute("cx",xx.toFixed(1));
+        pt.dot.setAttribute("cy",yy.toFixed(1));
+      });
+    }
+  }
+  R.camOverlay.setAttribute("opacity",camAlpha.toFixed(3));
+  R.camOverlay.setAttribute("pointer-events",camAlpha>0.5?"auto":"none");
+  R.eyeGroup.setAttribute("opacity",eyeAlpha.toFixed(3));
+  R.eyeGroup.setAttribute("pointer-events",eyeAlpha>0.25?"auto":"none");
+  R.beam.setAttribute("opacity",(isoAlpha*0.65).toFixed(3));
+
+  const tiltMag=Math.hypot(S.px,S.py);
+  const focalZ=S.focusAuto?clamp(sc.heroFocusDefault+S.py*34-Math.abs(S.px)*5,2,50):S.manualFocalZ;
+  S.focalZ=focalZ;
+  const dofGain=(0.58+0.42*c)*(0.78+0.52*tiltMag);
+  const activeBokeh=S.dofOn?S.bokehScale:0;
+  const kScale=84*S.depthScale;
+
+  const ySpan=(nL-1)*g;
+  B=[500-(Wp/2)*U[0]-(ySpan/2)*V[0],sc.deckBaseY-(Wp/2)*U[1]-(ySpan/2)*V[1]];
+  const ya=ySpan+M*.55;
+
+  if(isoAlpha>0.005){
+    const D=ySpan+2*M,dkp=box(-M,-M,Wp+2*M,D,-18,0);
+    R.dk.forEach((p,i)=>p.setAttribute("points",pts(dkp[i])));
+    L.forEach((l,i)=>{
+      const y=i*g,a=P(-M+14,y),b=P(Wp+M-14,y);
+      R.gr[i].setAttribute("x1",a[0]);R.gr[i].setAttribute("y1",a[1]);
+      R.gr[i].setAttribute("x2",b[0]);R.gr[i].setAttribute("y2",b[1]);
+      const sx=-S.px*l.pf*kScale,f0=P(sx,y),f1=P(sx+Wp,y);
+      R.ft[i].setAttribute("points",pts([f0,f1,[f1[0]+TH*.866,f1[1]-TH*.5],[f0[0]+TH*.866,f0[1]-TH*.5]]));
+      const q=P(-M-8,y);
+      R.tk[i].setAttribute("x",q[0]);R.tk[i].setAttribute("y",q[1]+4);
+    });
+    const fy=(focalZ/50)*ySpan;
+    const fa=P(-M-2,fy),fb=P(Wp+M-10,fy);
+    R.dofAxis.setAttribute("x1",fa[0]);R.dofAxis.setAttribute("y1",fa[1]);
+    R.dofAxis.setAttribute("x2",fb[0]);R.dofAxis.setAttribute("y2",fb[1]);
+    const fm=P(-M-4,fy);
+    R.dofMarker.setAttribute("points",pts([[fm[0]+6,fm[1]],[fm[0]-2,fm[1]-4.5],[fm[0]-2,fm[1]+4.5]]));
+    R.dofLabel.setAttribute("x",fm[0]-36);R.dofLabel.setAttribute("y",fm[1]+3.5);
+    R.dofLabel.textContent="DoF "+focalZ.toFixed(0);
+    const r0=P(-M+16,ya),r1=P(Wp+M-16,ya);
+    R.rail.setAttribute("x1",r0[0]);R.rail.setAttribute("y1",r0[1]);
+    R.rail.setAttribute("x2",r1[0]);R.rail.setAttribute("y2",r1[1]);
+  }
+
+  const wAmp=(rm||!S.windOn)?0:S.windStrength;
+  const gust=0.68+0.32*Math.sin(t*0.42);
+  const bw=Math.sin(t*1.25)*0.68+Math.sin(t*2.15+0.9)*0.32;
+  const fw=Math.sin(t*1.85+1.1)*0.62+Math.sin(t*3.1+0.4)*0.38;
+  const lAmp=S.lightOn?S.lightStrength:0;
+  const candle=0.84+0.10*Math.sin(t*7.3)+0.06*Math.sin(t*11.7+1.2);
+  const pulse=0.86+0.14*Math.sin(t*1.2);
+
+  L.forEach((l,i)=>{
+    const p=R.PL[i],y=i*g;
+    const sxLoom=-S.px*l.pf*kScale;
+    const lift=(S.sel===i?18:S.hov===i?8:0)*(1-c);
+    const dyLoom=S.py*l.pf*kScale*.28;
+    const gp=P(sxLoom,y);
+    const Ol=[gp[0],gp[1]-Hp-lift+dyLoom];
+
+    const ov=1.12+l.pf*0.14*S.depthScale;
+    let wCam,hCam,camCx=500,camCy=Yc+Hc/2;
+    if(!sc.containBlur){
+      wCam=Wc*ov;hCam=Hc*ov;
+    }else if(S.framing==="smart-crop"){
+      wCam=Wc*ov;
+      hCam=(Wc*16/9)*ov;
+      camCx+=(0.5-(sc.mobileFocusX??0.5))*wCam;
+      camCy+=(0.5-(sc.mobileFocusY??0.462))*hCam-S.py*Math.max(0,(hCam-Hc)*0.25);
+    }else if(S.framing==="wide-stage"){
+      if(l.wideFill){
+        wCam=Wc*ov;
+        hCam=(Wc*16/9)*ov;
+        camCy+=(0.5-(sc.mobileFocusY??0.462))*hCam;
+      }else{
+        const wScale=(l.wideScale||1.28)*ov;
+        wCam=(Hc*9/16)*wScale;
+        hCam=Hc*wScale;
+        camCx+=(l.spreadX||0)*Wc;
+      }
+    }else{
+      wCam=(Hc*(sc.plateW/sc.plateH))*ov;
+      hCam=Hc*ov;
+    }
+    const Oc=[camCx-wCam/2-S.px*l.pf*155*S.depthScale,camCy-hCam/2-S.py*l.pf*62*S.depthScale];
+
+    const mA=lerp(U[0]*Wp/sc.plateW,wCam/sc.plateW,c);
+    const mB=lerp(U[1]*Wp/sc.plateW,0,c);
+    const mD=lerp(Hp/sc.plateH,hCam/sc.plateH,c);
+    const mE=lerp(Ol[0],Oc[0],c);
+    const mF=lerp(Ol[1],Oc[1],c);
+    p.proj.setAttribute("transform","matrix("+mA.toFixed(5)+" "+mB.toFixed(5)+" 0 "+mD.toFixed(5)+" "+mE.toFixed(2)+" "+mF.toFixed(2)+")");
+
+    if(sc.id==="samurai"){
+      if(i===2&&p.windNoren){
+        p.windNoren.setAttribute("transform","translate(950 354) skewX("+(Math.sin(t*1.7+0.3)*1.65*gust*wAmp).toFixed(2)+") translate(-950 -354)");
+      }else if(i===3){
+        p.windBlossomsTop.setAttribute("transform","rotate("+(bw*1.35*gust*wAmp).toFixed(2)+" 238 66)");
+        p.windBlossomsLow.setAttribute("transform","rotate("+((Math.sin(t*1.35+0.7)*0.65+Math.sin(t*2.3+1.4)*0.35)*1.45*gust*wAmp).toFixed(2)+" 36 252)");
+        p.windLantern.setAttribute("transform","rotate("+(Math.sin(t*1.55+0.5)*1.15*gust*wAmp).toFixed(2)+" 1003 102)");
+        p.windBanner.setAttribute("transform","translate(1186 66) rotate("+(fw*0.55*gust*wAmp).toFixed(2)+") skewX("+(fw*1.95*gust*wAmp).toFixed(2)+") translate(-1186 -66)");
+      }else if(i===4&&p.windHb){
+        p.windHb.setAttribute("transform","rotate("+(Math.sin(t*2.4+0.6)*2.1*gust*wAmp).toFixed(2)+" 290 112)");
+        p.windScarf.setAttribute("transform","rotate("+(Math.sin(t*2.15)*2.0*gust*wAmp).toFixed(2)+" 395 162)");
+        p.windCape.setAttribute("transform","rotate("+(Math.sin(t*1.65+0.9)*1.55*gust*wAmp).toFixed(2)+" 218 175)");
+      }
+    }else if(sc.id==="astral"){
+      // Astral Observatory Zero-G float + subtle axial astrolabe/lens tilt + star-chart wind flutter
+      if(p.floatGrp){
+        const bobY=Math.sin(t*(0.75+i*0.09)+i*1.1)*((l.fy||0.08)*42)*wAmp;
+        const rotDeg=(i===4?Math.sin(t*0.55)*1.6:i===7?Math.sin(t*0.85+0.5)*1.1:0)*wAmp;
+        p.floatGrp.setAttribute("transform","translate(0 "+bobY.toFixed(2)+")"+(rotDeg?" rotate("+rotDeg.toFixed(2)+" 270 480)":""));
+      }
+      if(i===8&&p.chartA){
+        const sA=Math.sin(t*1.6)*1.8*wAmp,sB=Math.sin(t*1.9+1.1)*1.8*wAmp,sC=Math.sin(t*1.4+2.1)*1.7*wAmp;
+        p.chartA.setAttribute("transform","translate(158 82) skewX("+sA.toFixed(2)+") translate(-158 -82)");
+        p.chartB.setAttribute("transform","translate(368 148) skewX("+sB.toFixed(2)+") translate(-368 -148)");
+        p.chartC.setAttribute("transform","translate(419 504) skewX("+sC.toFixed(2)+") translate(-419 -504)");
+      }
+    }
+
+    const mf=S.maskFilter,match=layerMatchesFilter(i,mf),activeLayer=S.vis[i]&&match;
+    const layerOp=isCamSplit?"0":(activeLayer?"1":(c>0.5?"0":"0.05"));
+    if(p.lastOp!==layerOp){p.g.setAttribute("opacity",layerOp);p.lastOp=layerOp;}
+    const stOp=mf==="wind"?"0.36":"1",wnOp=mf==="rigid"?"0.24":"1";
+    if(p.lastStOp!==stOp){p.staticParts.forEach(sp=>sp.setAttribute("opacity",stOp));p.lastStOp=stOp;}
+    if(p.lastWnOp!==wnOp){p.windParts.forEach(wp=>wp.setAttribute("opacity",wnOp));p.lastWnOp=wnOp;}
+
+    if(p.lightGroup){
+      const op=i===0?clamp(lAmp*pulse,0,1):clamp(lAmp*(sc.id==="samurai"?candle:pulse),0,1);
+      if(p.lightGroup._refs)p.lightGroup._refs.forEach(r=>r.setAttribute("opacity",op.toFixed(3)));
+      else p.lightGroup.setAttribute("opacity",op.toFixed(3));
+    }
+    const showW=activeLayer&&(mf==="all"||mf==="wind");
+    const showR=activeLayer&&(mf==="all"||mf==="rigid");
+    const showL=activeLayer&&(mf==="all"||mf==="light");
+    const showS=activeLayer&&(mf==="split");
+    const showD=activeLayer&&mf==="dof";
+    if(p.windOverlay)p.windOverlay.setAttribute("opacity",showW?"1":"0");
+    if(p.rigidOverlay)p.rigidOverlay.setAttribute("opacity",showR?"1":"0");
+    if(p.lightOverlay)p.lightOverlay.setAttribute("opacity",showL?"1":"0");
+    if(p.splitOverlay)p.splitOverlay.setAttribute("opacity",showS?"1":"0");
+
+    const dist=Math.abs(l.z-focalZ);
+    const rawSd=activeBokeh<=0.05?0:clamp((dist/50)*activeBokeh*dofGain,0,7.5);
+    const qSd=rawSd<0.22?0:Math.round(rawSd*20)/20;
+    p.blurPx=qSd;
+    if(R.fl[i].lastSd!==qSd){R.fl[i].blur.setAttribute("stdDeviation",qSd);R.fl[i].lastSd=qSd;}
+
+    const dOp=showD?"1":"0";
+    if(p.lastDofOp!==dOp){p.dofOverlay.setAttribute("opacity",dOp);p.lastDofOp=dOp;}
+    if(showD){
+      const isSharp=qSd<0.22;
+      if(p.lastDofFocus!==isSharp){
+        p.dofRect.setAttribute("stroke",isSharp?"#16a34a":"#2563eb");
+        p.dofRect.setAttribute("fill",isSharp?"rgba(22,163,74,0.06)":"rgba(37,99,235,0.10)");
+        p.lastDofFocus=isSharp;
+      }
+      const nextTxt="L"+(i+1)+" z "+l.z+" · "+(isSharp?"IN FOCUS":qSd.toFixed(1)+"px BLUR");
+      if(p.lastDofTxt!==nextTxt){p.dofTag.textContent=nextTxt;p.lastDofTxt=nextTxt;}
+    }
+
+    p.bev.setAttribute("opacity",(isoAlpha*(activeLayer?1:0.2)).toFixed(3));
+    if(isoAlpha>0.005){
+      const TL=Ol,TR=[Ol[0]+U[0]*Wp,Ol[1]+U[1]*Wp],BR=[TR[0],TR[1]+Hp],BL=[TL[0],TL[1]+Hp];
+      const ex=[TH*.866,-TH*.5];
+      p.top.setAttribute("points",pts([TL,TR,[TR[0]+ex[0],TR[1]+ex[1]],[TL[0]+ex[0],TL[1]+ex[1]]]));
+      p.rt.setAttribute("points",pts([TR,BR,[BR[0]+ex[0],BR[1]+ex[1]],[TR[0]+ex[0],TR[1]+ex[1]]]));
+      p.ol.setAttribute("points",pts([TL,TR,BR,BL]));
+      const isS=S.sel===i;
+      p.ol.setAttribute("stroke",isS?"#d9462f":S.hov===i?"rgba(29,36,43,.45)":"none");
+      p.ol.setAttribute("stroke-width",isS?3:1.6);
+      p.ol.setAttribute("opacity",isoAlpha.toFixed(3));
+      p.TR=TR;
+    }else{
+      p.ol.setAttribute("opacity","0");
+    }
+  });
+
+  if(eyeAlpha>0.005){
+    const ex_=Wp/2+S.px*Wp*.36,hoverLift=S.eyeHov?4:0;
+    const e1=box(ex_-20,ya-14,40,28,hoverLift,26+hoverLift);
+    const e2=box(ex_-7,ya-5,14,12,26+hoverLift,46+hoverLift);
+    R.ey.forEach((p,i)=>p.setAttribute("points",pts(e1[i])));
+    R.ey2.forEach((p,i)=>p.setAttribute("points",pts(e2[i])));
+    const fc=e1[1],lc=[(fc[0][0]+fc[1][0]+fc[2][0]+fc[3][0])/4,(fc[0][1]+fc[1][1]+fc[2][1]+fc[3][1])/4];
+    R.lens.setAttribute("cx",lc[0]);R.lens.setAttribute("cy",lc[1]);
+    R.lens2.setAttribute("cx",lc[0]+S.px*2.2);R.lens2.setAttribute("cy",lc[1]+S.py*1.6);
+    R.lensGlint.setAttribute("cx",lc[0]-2.4);R.lensGlint.setAttribute("cy",lc[1]-2.4);
+    const baseC=P(ex_,ya,0);
+    R.eyeRing.setAttribute("cx",baseC[0]);R.eyeRing.setAttribute("cy",baseC[1]+2);
+    R.eyeRing.setAttribute("opacity",S.eyeHov?"0.95":(0.28+0.18*Math.sin(t*2.4)).toFixed(2));
+    const bt=P(ex_,ya-5,46+hoverLift),bb=P(Wp/2,(focalZ/50)*ySpan,Hp*.55);
+    R.beam.setAttribute("x1",bt[0]);R.beam.setAttribute("y1",bt[1]);
+    R.beam.setAttribute("x2",bb[0]);R.beam.setAttribute("y2",bb[1]);
+  }
+
+  if(isoAlpha>0.4){
+    if(S.eyeHov){
+      const ep=P(Wp/2+S.px*Wp*.36,ya,56);
+      R.tt.textContent="Click for actual camera view";
+      const w=R.tt.getComputedTextLength()+20;
+      R.tr.setAttribute("width",w);
+      R.tag.setAttribute("transform","translate("+clamp(ep[0]-w/2,8,1000-w-8)+","+(ep[1]-30)+")");
+      R.tag.setAttribute("opacity",isoAlpha.toFixed(2));
+    }else{
+      const h=S.sel>=0?S.sel:S.hov;
+      if(h>=0){
+        const pt=R.PL[h].TR;
+        R.tt.textContent="L"+(h+1)+" · "+L[h].n;
+        const w=R.tt.getComputedTextLength()+20;
+        R.tr.setAttribute("width",w);
+        R.tag.setAttribute("transform","translate("+Math.min(pt[0]+14,1000-w-6)+","+(pt[1]-34)+")");
+        R.tag.setAttribute("opacity",isoAlpha.toFixed(2));
+      }else R.tag.setAttribute("opacity","0");
+    }
+  }else R.tag.setAttribute("opacity","0");
+
+  if(!(fr++%4)){
+    if(camAlpha>0.1){
+      const frTag=sc.containBlur?(" · "+FRAMING_META[S.framing].name.toUpperCase()):"";
+      R.camHudText.textContent="LIVE CAMERA · DoF z "+focalZ.toFixed(1)+frTag+" · "+(S.gyro?"TILT":"POINTER");
+    }
+    const sh=i=>(Math.abs(S.px*L[i].pf*(c>0.5?155:84)*S.depthScale)).toFixed(1);
+    const fIdx=nL-1;
+    let o;
+    if(c>0.5){
+      const fmTxt=sc.containBlur?(" · Framing <em>"+FRAMING_META[S.framing].name+"</em>"):"";
+      o='<b>Actual camera view — '+sc.title+'</b>'+
+        '<p>Looking through the lens: backdrop shifts <em>'+sh(0)+' px</em>, near plane shifts <em>'+sh(fIdx)+' px</em>'+fmTxt+'.</p>'+
+        '<p>DoF at <em>z '+focalZ.toFixed(1)+'</em> &middot; Motion <em>'+(S.windOn?S.windStrength.toFixed(1)+"x":"off")+'</em> &middot; Light <em>'+(S.lightOn?S.lightStrength.toFixed(1)+"x":"off")+'</em>.</p>';
+    }else if(S.sel>=0){
+      const l=L[S.sel],b=R.PL[S.sel].blurPx;
+      o='<b>L'+(S.sel+1)+'. '+l.n+'</b>'+
+        '<p>Depth <em>z '+l.z+'</em>, '+l.role+', '+l.edge+'.</p>'+
+        '<p>'+l.w+'</p>'+
+        '<p>Sliding <em>'+sh(S.sel)+' px</em> &middot; DoF blur <em>'+(b===0?"sharp":b.toFixed(1)+" px")+'</em>.</p>';
+    }else{
+      o='<b>'+sc.title+' ('+nL+' plates)</b>'+
+        '<p>Far sky shifts <em>'+sh(0)+' px</em>. Front layer shifts <em>'+sh(fIdx)+' px</em>. Focal plane at <em>z '+focalZ.toFixed(1)+'</em>.</p>'+
+        '<p>Click a plate to inspect, click the <em>red eye</em> for camera view, or use the border arrows to flip pages.</p>';
+    }
+    if(S.maskFilter==="dof"){
+      document.querySelectorAll("#mask-chips .mask-chip span").forEach((sp,idx)=>{
+        const l=L[idx],dist=Math.abs(l.z-focalZ),b=R.PL[idx].blurPx;
+        const txt="Δ "+dist.toFixed(1)+" · "+(b<0.22?"IN FOCUS":b.toFixed(1)+"px blur");
+        if(sp.textContent!==txt)sp.textContent=txt;
+      });
+    }
+    if(S.lastOut!==o){$("#out").innerHTML=o;S.lastOut=o;}
+  }
+}
+
+requestAnimationFrame(tick);
+
+window.__pbInView=true;if("IntersectionObserver" in window){const _bw=document.getElementById("book-wrap");if(_bw)new IntersectionObserver(es=>{window.__pbInView=es[0]?.isIntersecting??true;},{threshold:0.02}).observe(_bw);}
+
+})();
+</script>

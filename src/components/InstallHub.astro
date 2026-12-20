@@ -1,0 +1,364 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+
+const brandDir = path.join(process.cwd(), 'public', 'brands');
+function brandSvg(file: string): string {
+  try {
+    return fs.readFileSync(path.join(brandDir, file), 'utf-8')
+      .replace(/<title>.*?<\/title>/i, '')
+      .replace('<svg ', '<svg aria-hidden="true" width="14" height="14" style="display:block;fill:currentColor;flex-shrink:0" ');
+  } catch {
+    return '';
+  }
+}
+
+const ICONS = {
+  claude: brandSvg('claude.svg'),
+  openai: brandSvg('openai.svg'),
+  gemini: brandSvg('googlegemini.svg'),
+  cursor: brandSvg('cursor.svg'),
+  npm: brandSvg('npm.svg'),
+  three: brandSvg('threedotjs.svg'),
+};
+
+type InstallTab = {
+  id: string;
+  label: string;
+  badge: string;
+  desc: string;
+  cmd: string;
+  note: string;
+  svg?: string;
+  img?: string;
+  color: string;
+};
+
+const INSTALL_TABS: InstallTab[] = [
+  {
+    id: 'skills-sh',
+    label: 'skills.sh',
+    badge: 'Universal CLI',
+    desc: 'Install directly via Vercel Agent Skills CLI into Antigravity, Claude Code, Codex, Cursor, Gemini CLI, and more.',
+    cmd: 'npx skills add Harshal-Patel-In/interactive-2-5d-parallax --skill interactive-2-5d-parallax',
+    note: 'Works with Bun or Node.js 18+. Zero API keys required.',
+    img: '/brands/skillssh.ico',
+    color: '#141a22',
+  },
+  {
+    id: 'npm',
+    label: 'npm / MCP',
+    badge: 'Package + Binary',
+    desc: 'Install the npm package or launch the zero-dependency parallax-mcp stdio server directly without cloning.',
+    cmd: 'npm install interactive-2-5d-parallax\n# Or run MCP binary directly (use --legacy-peer-deps on v4.5.0):\nnpx -y --legacy-peer-deps -p interactive-2-5d-parallax parallax-mcp',
+    note: 'Zero runtime npm dependencies on scripts and MCP server. Optional peerDependenciesMeta fix queued for v4.5.1.',
+    svg: ICONS.npm,
+    color: '#CB3837',
+  },
+  {
+    id: 'claude-code',
+    label: 'Claude Code',
+    badge: 'Plugin + MCP',
+    desc: 'Add the GitHub marketplace manifest and install both skill instructions and MCP tools inside Claude Code CLI.',
+    cmd: '/plugin marketplace add Harshal-Patel-In/interactive-2-5d-parallax\n/plugin install interactive-2-5d-parallax@interactive-2-5d-parallax-marketplace',
+    note: 'Local plugin testing alternative: claude --plugin-dir ./',
+    svg: ICONS.claude,
+    color: '#D97757',
+  },
+  {
+    id: 'claude-web',
+    label: 'Claude.ai (.zip)',
+    badge: 'Web Upload',
+    desc: 'Enable Settings > Capabilities > Code execution, build or download the release zip, then upload in Customize / Plugins.',
+    cmd: 'npm run release:zip\n# Upload dist/interactive-2-5d-parallax-v4.5.0.zip',
+    note: 'Pre-packaged zips are also published on GitHub Releases.',
+    svg: ICONS.claude,
+    color: '#D97757',
+  },
+  {
+    id: 'codex',
+    label: 'Codex CLI',
+    badge: 'OpenAI Codex',
+    desc: 'Populates .agents/skills/interactive-2-5d-parallax/SKILL.md so you can invoke $interactive-2-5d-parallax immediately.',
+    cmd: 'npx skills add Harshal-Patel-In/interactive-2-5d-parallax --skill interactive-2-5d-parallax',
+    note: 'Invoke inside Codex CLI with: $interactive-2-5d-parallax',
+    svg: ICONS.openai,
+    color: '#10A37F',
+  },
+  {
+    id: 'chatgpt-mcp',
+    label: 'ChatGPT / HTTP MCP',
+    badge: 'Streamable HTTP',
+    desc: 'Expose analyze_layers, scaffold_parallax_scene, and split_prop_sheet over Bearer-authenticated HTTP JSON-RPC.',
+    cmd: 'PARALLAX_MCP_TOKEN=<secret> npm run mcp:http\n# Endpoint: POST http://127.0.0.1:8787/mcp (Authorization: Bearer <secret>)',
+    note: 'Set PARALLAX_ALLOWED_ORIGINS when exposing via ngrok or Cloudflare Tunnel.',
+    svg: ICONS.openai,
+    color: '#10A37F',
+  },
+  {
+    id: 'gemini',
+    label: 'Antigravity & Gemini',
+    badge: 'agy / Gemini CLI',
+    desc: 'Install directly as a native Antigravity plugin or Gemini CLI skill from the public GitHub repository.',
+    cmd: 'agy plugin install https://github.com/Harshal-Patel-In/interactive-2-5d-parallax\n# Or Gemini CLI:\ngemini skills install https://github.com/Harshal-Patel-In/interactive-2-5d-parallax --path skills/interactive-2-5d-parallax',
+    note: 'If global ~/.agents/skills/ hits Access is denied in a sandbox, run outside sandbox or install locally.',
+    svg: ICONS.gemini,
+    color: '#4285F4',
+  },
+  {
+    id: 'cursor',
+    label: 'Cursor IDE',
+    badge: '.cursor-plugin',
+    desc: 'Ships native .cursor-plugin/plugin.json and .mcp.json manifests for instant Cursor discovery.',
+    cmd: 'git clone https://github.com/Harshal-Patel-In/interactive-2-5d-parallax.git',
+    note: 'Cursor detects .cursor-plugin/plugin.json and .mcp.json automatically.',
+    svg: ICONS.cursor,
+    color: '#141a22',
+  },
+  {
+    id: 'context7',
+    label: 'Context7',
+    badge: 'CLI Registry',
+    desc: 'Install directly from the indexed Context7 registry.',
+    cmd: 'npx ctx7 skills install /Harshal-Patel-In/interactive-2-5d-parallax interactive-2-5d-parallax',
+    note: 'Full indexed docs available on context7.com/harshal-patel-in/interactive-2-5d-parallax.',
+    img: '/brands/context7.png',
+    color: '#059669',
+  },
+  {
+    id: 'lite',
+    label: 'Standalone HTML',
+    badge: 'No React Needed',
+    desc: 'Skip React entirely and scaffold a single zero-build index.html powered by Three.js (offline option included).',
+    cmd: 'node skills/interactive-2-5d-parallax/scripts/scaffold-scene.mjs ./layers --mode=lite --copy-to ./resources --write .\n# Add --vendor-three for strict offline / air-gapped demos',
+    note: 'Works with Node.js 18+ or Bun.',
+    svg: ICONS.three,
+    color: '#141a22',
+  },
+];
+---
+
+<section class="section" id="install">
+  <div class="wrap">
+    <div class="section-head" data-reveal="heading">
+      <span class="section-kicker">Multi-Platform Install Hub</span>
+      <h2>Install in one command across 10 platforms.</h2>
+      <p>Pick your coding agent, MCP client, or standalone CLI workflow. Every command matches the repository README.</p>
+    </div>
+
+    <div class="ih-shell" data-reveal="mask">
+      <div class="ih-tabs" role="tablist" aria-label="Installation platforms">
+        {INSTALL_TABS.map((t, i) => (
+          <button
+            type="button"
+            role="tab"
+            class="ih-tab"
+            data-ih-tab={t.id}
+            aria-selected={i === 0 ? 'true' : 'false'}
+          >
+            {t.svg ? (
+              <span class="ih-ico" style={`--ico-c:${t.color}`} set:html={t.svg} />
+            ) : (
+              <img class="ih-ico-img" src={t.img} alt="" width="14" height="14" loading="eager" decoding="sync" />
+            )}
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </div>
+
+      {INSTALL_TABS.map((t, i) => (
+        <div class="ih-panel" role="tabpanel" data-ih-panel={t.id} hidden={i !== 0}>
+          <div class="ih-meta">
+            <span class="pill">{t.badge}</span>
+            <p>{t.desc}</p>
+          </div>
+          <div class="ih-code-wrap">
+            <pre><code>{t.cmd}</code></pre>
+            <button type="button" class="copy-btn ih-copy" data-copy={t.cmd}>Copy</button>
+          </div>
+          <p class="ih-note">{t.note}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .ih-shell {
+    background: var(--inset);
+    border: 1px solid var(--ln);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
+  .ih-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 14px 16px;
+    background: var(--surf);
+    border-bottom: 1px solid var(--ln);
+    justify-content: center;
+  }
+
+  .ih-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 600 12px var(--font-sans);
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--ln);
+    background: #fff;
+    color: #36414c;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .ih-ico {
+    display: inline-flex;
+    color: var(--ico-c);
+    flex-shrink: 0;
+  }
+
+  .ih-ico :global(svg) {
+    fill: currentColor !important;
+    color: inherit;
+    display: block;
+  }
+
+  .ih-ico :global(svg path),
+  .ih-ico :global(svg circle),
+  .ih-ico :global(svg rect),
+  .ih-ico :global(svg polygon) {
+    fill: currentColor !important;
+  }
+
+  .ih-ico-img {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    display: block;
+    flex-shrink: 0;
+    object-fit: contain;
+  }
+
+  .ih-tab:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .ih-tab[aria-selected='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+
+  .ih-tab[aria-selected='true'] .ih-ico {
+    color: #fff;
+  }
+
+  .ih-panel {
+    padding: 22px;
+    animation: ihPanelIn 0.24s var(--ease-out);
+  }
+
+  @keyframes ihPanelIn {
+    from { opacity: 0; transform: translate3d(0, 6px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ih-panel { animation: none; }
+  }
+
+  .ih-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .ih-meta p {
+    margin: 0;
+    font-size: 14px;
+    color: #36414c;
+  }
+
+  .ih-code-wrap {
+    position: relative;
+    background: #141a22;
+    color: #e6edf5;
+    border-radius: 12px;
+    border: 1px solid #26303d;
+    padding: 16px 82px 16px 18px;
+  }
+
+  .ih-code-wrap pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+
+  .ih-copy {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+
+  .ih-note {
+    margin: 12px 0 0;
+    font-size: 12.5px;
+    color: var(--mu);
+  }
+
+  @media (max-width: 680px) {
+    .ih-tabs {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 12px;
+    }
+    .ih-tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .ih-panel {
+      padding: 16px;
+    }
+    .ih-code-wrap {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ih-code-wrap pre {
+      font-size: 11.5px;
+    }
+    .ih-copy {
+      position: static;
+      align-self: flex-end;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const tabs = document.querySelectorAll('[data-ih-tab]');
+    const panels = document.querySelectorAll('[data-ih-panel]');
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.ihTab;
+        tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.ihTab === id)));
+        panels.forEach((p) => { p.hidden = p.dataset.ihPanel !== id; });
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ParallaxBook from '../../components/ParallaxBook.astro';
+import { SITE } from '../../data/site';
+---
+
+<BaseLayout
+  title="Fig 2: Shattered Astral Observatory (9:16, 12 Layers) - interactive-2-5d-parallax Demo"
+  description="Interactive 9:16 to 16:9 multiplane parallax demo featuring Cinema Fit, Smart Pan, Wide Stage framing, and report-driven cohesive prop splitting."
+  canonicalPath="/demos/astral"
+  breadcrumb={[
+    { name: 'Home', item: SITE.url },
+    { name: 'Astral 9:16 Demo', item: `${SITE.url}/demos/astral` },
+  ]}
+>
+  <section class="section-tight">
+    <div class="wrap" style="margin-bottom:20px">
+      <span class="pill">Demo 2 &middot; 9:16 Zero-G &middot; 12 Split Layers</span>
+      <h1 style="margin:12px 0 8px;font-size:clamp(1.75rem,3vw,2.3rem);letter-spacing:-.025em">
+        Shattered Astral Observatory
+      </h1>
+      <p style="margin:0;color:var(--mu);max-width:720px">
+        Demonstrates portrait-to-widescreen framing (Cinema Fit, Smart Pan, Wide Stage) and exact JSON provenance from <code>split-components.mjs --avoid-box --report</code> across L9 Star Charts and L10 Containment Orbs.
+      </p>
+    </div>
+    <div class="wrap-book">
+      <ParallaxBook initialScene="astral" initialCamera={true} />
+    </div>
+  </section>
+</BaseLayout>

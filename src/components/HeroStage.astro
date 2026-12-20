@@ -1,0 +1,775 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import { SITE } from '../data/site';
+
+const brandDir = path.join(process.cwd(), 'public', 'brands');
+function readBrandSvg(file: string): string {
+  try {
+    return fs.readFileSync(path.join(brandDir, file), 'utf-8')
+      .replace(/<title>.*?<\/title>/i, '')
+      .replace('<svg ', '<svg aria-hidden="true" ');
+  } catch {
+    return '';
+  }
+}
+const NPM_SVG = readBrandSvg('npm.svg');
+---
+
+<section class="ahero" id="ahero" aria-label="Interactive 2.5D spatial hero">
+  <!-- Architectural studio backdrop + cursor-lit glowing grid torch -->
+  <div class="ahero-bg" aria-hidden="true">
+    <div class="ahero-grid"></div>
+    <div class="ahero-grid-glow" id="ahero-grid-glow"></div>
+  </div>
+
+  <!-- BACK Z-PLANE (z-index: 1 — large outer perimeter cutouts) -->
+  <div class="ahero-stage ahero-stage-back" aria-label="Background interactive cutout layers">
+    <a
+      href="/demos/astral"
+      class="hero-piece piece-dome"
+      data-depth="16"
+      data-tilt="2.2"
+      data-phase="0.4"
+      data-entry="1"
+      aria-label="Inspect Astral Observatory Dome layer"
+    >
+      <span class="piece-entry entry-tilt-l">
+        <span class="piece-float">
+          <span class="piece-crop crop-dome">
+            <img src="/demos/astral/layer_2.webp" alt="Shattered bronze and cyan observatory dome cutout" width="540" height="960" loading="eager" decoding="async" draggable="false" />
+          </span>
+        </span>
+      </span>
+      <span class="piece-cap">01 &middot; Observatory Dome</span>
+    </a>
+
+    <a
+      href="/demos/astral"
+      class="hero-piece piece-stairs"
+      data-depth="22"
+      data-tilt="-2.4"
+      data-phase="1.9"
+      data-entry="2"
+      aria-label="Inspect Levitating Spiral Staircase layer"
+    >
+      <span class="piece-entry entry-tilt-r">
+        <span class="piece-float">
+          <span class="piece-crop crop-stairs">
+            <img src="/demos/astral/layer_6.webp" alt="Levitating carved stone spiral staircase cutout" width="540" height="960" loading="eager" decoding="async" draggable="false" />
+          </span>
+        </span>
+      </span>
+      <span class="piece-cap">02 &middot; Spiral Stair</span>
+    </a>
+  </div>
+
+  <!-- MIDDLE Z-PLANE (z-index: 3 — headline with ONLY the 2 requested overlapping elements!) -->
+  <div class="ahero-content" id="ahero-content">
+    <div class="title-stage">
+      <h1 class="ahero-title">
+        <span class="title-line title-line-1">
+          <span class="title-ink">
+            Turn <span class="word-anchor">layered<!-- Cracked cyan pillar ABOVE middle of "layered" (z-index: 4 > title-ink z-index: 2) --><span class="title-chip chip-pillar hero-piece" data-depth="24" data-tilt="4" data-phase="1.7" aria-hidden="true"><span class="piece-entry entry-tilt-r chip-e1"><span class="piece-crop crop-pillar"><img src="/demos/astral/layer_5.webp" alt="" width="540" height="960" loading="eager" decoding="async" draggable="false" /></span></span></span></span> art into a
+          </span>
+        </span>
+        <span class="title-line title-line-2">
+          <span class="title-ink">living 2.5D WebGL </span>
+          <span class="word-anchor word-world">
+            <span class="title-ink">world.</span>
+            <!-- Round brass lens BEHIND end of "world." overlapping ~1/3 (z-index: 1 < title-ink z-index: 2) -->
+            <span class="title-chip chip-lens hero-piece" data-depth="18" data-tilt="-3.5" data-phase="3.2" aria-hidden="true">
+              <span class="piece-entry entry-tilt-l chip-e2">
+                <span class="piece-crop crop-lens">
+                  <img src="/demos/astral/layer_7.webp" alt="" width="540" height="960" loading="eager" decoding="async" draggable="false" />
+                </span>
+              </span>
+            </span>
+          </span>
+        </span>
+      </h1>
+    </div>
+
+    <p class="ahero-sub hero-enter-copy">
+      Not a single-photo video filter &mdash; a deployable interactive scene with pointer, scroll, and gyroscope depth, edge-safe optics, and a built-in zero-key MCP server.
+    </p>
+
+    <div class="ahero-ctas hero-enter-cta">
+      <!-- npm Downloads Live Counter Button with EU flag (anime/layer_3.webp) tucked behind & tilted -37deg -->
+      <div class="npm-cta-wrap">
+        <span class="eu-flag-wrap hero-piece" data-depth="18" data-tilt="4.5" data-phase="4.2" aria-hidden="true">
+          <span class="piece-entry entry-flag">
+            <span class="piece-crop crop-euflag">
+              <img src="/demos/anime/layer_3.webp" alt="" width="960" height="960" loading="eager" decoding="async" draggable="false" />
+            </span>
+          </span>
+        </span>
+        <button
+          type="button"
+          id="btn-npm-live"
+          class="abtn abtn-npm"
+          data-npm-pkg="interactive-2-5d-parallax"
+          data-npm-url={SITE.links.npm}
+          data-npm-cmd="npm install interactive-2-5d-parallax"
+          aria-label="Copy npm install command and open npm package page"
+        >
+          <span class="npm-btn-default">
+            <span class="npm-logo" set:html={NPM_SVG} />
+            <strong id="npm-dl-count">&mdash;</strong>
+            <span class="npm-btn-lbl">installs</span>
+          </span>
+          <span class="npm-btn-copied" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Copied!</span>
+          </span>
+        </button>
+      </div>
+
+      <a href="#demos" class="abtn abtn-secondary">Explore Diorama Lab</a>
+
+      <!-- Black-and-white GitHub Live Stars button -->
+      <a
+        href={SITE.links.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="abtn abtn-gh-bw"
+        id="btn-gh-stars"
+        aria-label="View repository on GitHub and see live star count"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.4c.6.11.82-.26.82-.58v-2.02c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .11-.78.42-1.3.76-1.6-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>
+        <span class="gh-lbl">GitHub</span>
+        <span class="gh-star-pill">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.3l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.4z"/></svg>
+          <span id="gh-star-count">&mdash;</span>
+        </span>
+      </a>
+    </div>
+
+    <div class="ahero-quick-copy hero-enter-bar">
+      <code>{SITE.installCmd}</code>
+      <button type="button" class="ahero-copy-btn" data-copy={SITE.installCmd}>Copy</button>
+    </div>
+  </div>
+
+  <!-- FRONT Z-PLANE (z-index: 4 — large outer foreground cutouts) -->
+  <div class="ahero-stage ahero-stage-front" aria-label="Foreground interactive cutout layers">
+    <a
+      href="/demos/samurai"
+      class="hero-piece piece-samurai"
+      data-depth="34"
+      data-tilt="1.4"
+      data-phase="3.1"
+      data-entry="3"
+      aria-label="Inspect Samurai cutout layer"
+    >
+      <span class="piece-entry entry-tilt-l2">
+        <span class="piece-float">
+          <span class="piece-crop crop-samurai">
+            <img src="/demos/samurai/layer_4.webp" alt="Ink samurai standing on a cliff with crimson scarf" width="1280" height="720" loading="eager" decoding="async" draggable="false" />
+          </span>
+        </span>
+      </span>
+      <span class="piece-cap">03 &middot; Ronin Plate</span>
+    </a>
+
+    <button
+      type="button"
+      class="hero-piece piece-figure"
+      data-depth="40"
+      data-tilt="-1.6"
+      data-phase="4.5"
+      data-entry="4"
+      data-scroll-to="#demos"
+      aria-label="Explore foreground cutout layers in Diorama Lab"
+    >
+      <span class="piece-entry entry-tilt-r2">
+        <span class="piece-float">
+          <span class="piece-crop crop-figure">
+            <img src="/demos/anime/layer_4.webp" alt="Seated figure in black streetwear with natural ground shadow" width="960" height="960" loading="eager" decoding="async" draggable="false" />
+          </span>
+        </span>
+      </span>
+      <span class="piece-cap">04 &middot; Subject Cutout</span>
+    </button>
+  </div>
+
+  <!-- Velvety bottom fade overlay into marquee -->
+  <div class="ahero-bottom-fade" aria-hidden="true"></div>
+</section>
+
+<style>
+  .ahero {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-pop: cubic-bezier(0.16, 1, 0.3, 1);
+    --mx: -400px;
+    --my: -400px;
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 640px;
+    overflow: hidden;
+    background: #e6ebf0;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+    perspective: 1100px;
+  }
+
+  .ahero-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(ellipse 68% 60% at 50% 44%, #f4f7fa 0%, #e7ecf1 56%, #dde2e7 100%);
+  }
+
+  .ahero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(29, 36, 43, 0.042) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(29, 36, 43, 0.042) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(ellipse 84% 78% at 50% 44%, rgba(0, 0, 0, 0.85) 0%, transparent 94%);
+    -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 44%, rgba(0, 0, 0, 0.85) 0%, transparent 94%);
+  }
+
+  .ahero-grid-glow {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s var(--ease-out);
+    background-image:
+      linear-gradient(to right, rgba(217, 70, 47, 0.62) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(217, 70, 47, 0.62) 1px, transparent 1px);
+    background-size: 72px 72px;
+    filter: drop-shadow(0 0 6px rgba(217, 70, 47, 0.48));
+    mask-image: radial-gradient(circle 240px at var(--mx) var(--my), #000 0%, rgba(0, 0, 0, 0.7) 40%, rgba(0, 0, 0, 0.2) 72%, transparent 100%);
+    -webkit-mask-image: radial-gradient(circle 240px at var(--mx) var(--my), #000 0%, rgba(0, 0, 0, 0.7) 40%, rgba(0, 0, 0, 0.2) 72%, transparent 100%);
+    will-change: opacity, mask-image;
+  }
+  .ahero-grid-glow.is-lit { opacity: 1; }
+
+  .ahero-bottom-fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: clamp(96px, 16vh, 170px);
+    z-index: 5;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(221, 226, 231, 0) 0%, rgba(221, 226, 231, 0.28) 38%, rgba(221, 226, 231, 0.72) 72%, var(--bg) 96%, var(--bg) 100%);
+  }
+
+  /* Scale 0 -> 100% + tilt -> stable angle entry animations */
+  @keyframes enterTiltLeft {
+    0% { opacity: 0; transform: scale(0) rotate(-14deg) translate3d(-18px, 24px, 0); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg) translate3d(0, 0, 0); }
+  }
+  @keyframes enterTiltRight {
+    0% { opacity: 0; transform: scale(0) rotate(14deg) translate3d(18px, 24px, 0); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg) translate3d(0, 0, 0); }
+  }
+  @keyframes enterTiltLeftSoft {
+    0% { opacity: 0; transform: scale(0) rotate(-9deg) translate3d(-12px, 28px, 0); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg) translate3d(0, 0, 0); }
+  }
+  @keyframes enterTiltRightSoft {
+    0% { opacity: 0; transform: scale(0) rotate(10deg) translate3d(12px, 28px, 0); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg) translate3d(0, 0, 0); }
+  }
+  @keyframes enterFlag {
+    0% { opacity: 0; transform: scale(0) rotate(-52deg) translate3d(-6px, 16px, 0); }
+    100% { opacity: 1; transform: scale(1) rotate(-37deg) translate3d(0, 0, 0); }
+  }
+  @keyframes copyRiseIn {
+    0% { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.96); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  .piece-entry { display: block; transform-origin: center center; }
+  .entry-tilt-l { animation: enterTiltLeft 0.9s var(--ease-pop) both; }
+  .entry-tilt-r { animation: enterTiltRight 0.9s var(--ease-pop) both; }
+  .entry-tilt-l2 { animation: enterTiltLeftSoft 0.92s var(--ease-pop) both; }
+  .entry-tilt-r2 { animation: enterTiltRightSoft 0.92s var(--ease-pop) both; }
+  .entry-flag { transform-origin: 50% 80%; animation: enterFlag 0.85s var(--ease-pop) 300ms both; }
+
+  [data-entry='1'] .piece-entry { animation-delay: 60ms; }
+  [data-entry='2'] .piece-entry { animation-delay: 140ms; }
+  [data-entry='3'] .piece-entry { animation-delay: 220ms; }
+  [data-entry='4'] .piece-entry { animation-delay: 300ms; }
+  .chip-e1 { animation-delay: 220ms; }
+  .chip-e2 { animation-delay: 300ms; }
+
+  .ahero-title {
+    margin: 0;
+    font-size: clamp(2.3rem, 4.9vw, 4.35rem);
+    font-weight: 800;
+    line-height: 1.07;
+    letter-spacing: -0.04em;
+    color: #141a22;
+    animation: copyRiseIn 0.72s var(--ease-pop) 40ms both;
+  }
+  .title-line { display: block; }
+  .title-line-2 { color: #263341; }
+  .title-ink { position: relative; z-index: 2; }
+  .word-anchor { position: relative; display: inline-block; }
+
+  .hero-enter-copy { animation: copyRiseIn 0.72s var(--ease-pop) 140ms both; }
+  .hero-enter-cta { animation: copyRiseIn 0.72s var(--ease-pop) 220ms both; }
+  .hero-enter-bar { animation: copyRiseIn 0.72s var(--ease-pop) 300ms both; }
+
+  /* Layered outer planes */
+  .ahero-stage { position: absolute; inset: 0; pointer-events: none; }
+  .ahero-stage-back { z-index: 1; }
+  .ahero-stage-front { z-index: 4; }
+
+  .hero-piece {
+    position: absolute;
+    display: block;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    pointer-events: auto;
+    will-change: transform;
+    transform-origin: center center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hero-piece:focus-visible { outline: 2px solid var(--vm); outline-offset: 6px; border-radius: 12px; }
+
+  .piece-float { display: block; transition: transform 0.55s var(--ease-out), filter 0.45s var(--ease-out); }
+  .hero-piece:hover .piece-float,
+  .hero-piece:focus-visible .piece-float { transform: translate3d(0, -10px, 0) scale(1.045); }
+  .hero-piece:active .piece-float { transform: translate3d(0, -3px, 0) scale(1.015); }
+
+  .piece-crop { position: relative; display: block; overflow: hidden; pointer-events: none; }
+  .piece-crop img {
+    position: absolute;
+    max-width: none;
+    height: auto;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .title-stage { position: relative; display: inline-block; max-width: 100%; margin: 0 auto 22px; }
+  .title-chip { pointer-events: none; cursor: default; }
+
+  /* REQUESTED 1: Cracked cyan stone pillar at MIDDLE of "layered", ABOVE the text (z:4 > title-ink z:2) */
+  .chip-pillar {
+    z-index: 4;
+    left: 50%;
+    top: 50%;
+    width: clamp(24px, 2.3vw, 34px);
+    margin-left: calc(clamp(24px, 2.3vw, 34px) * -0.5);
+    margin-top: calc(clamp(24px, 2.3vw, 34px) * -1.48);
+    filter: drop-shadow(0 12px 18px rgba(14, 78, 108, 0.34));
+  }
+  .crop-pillar { aspect-ratio: 302 / 902; }
+  .crop-pillar img { width: 178.6%; left: -39.3%; top: -2.1%; }
+
+  /* REQUESTED 2: Round brass lens at END of "world.", overlapping ~1/3 BEHIND the text (z:1 < title-ink z:2) */
+  .word-world { padding-right: 2px; }
+  .chip-lens {
+    z-index: 1;
+    right: -54px;
+    top: 50%;
+    width: clamp(58px, 5.2vw, 82px);
+    margin-top: calc(clamp(58px, 5.2vw, 82px) * -0.62);
+    filter: drop-shadow(0 12px 18px rgba(24, 52, 68, 0.22));
+  }
+  .crop-lens { aspect-ratio: 486 / 614; }
+  .crop-lens img { width: 111.1%; left: -5.5%; top: -26.6%; }
+
+  /* Subtle museum-grade plate caption revealed on hover */
+  .piece-cap {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #34404c;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(29, 36, 43, 0.12);
+    border-radius: 999px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+    transition: opacity 0.28s var(--ease-out), transform 0.32s var(--ease-out);
+    pointer-events: none;
+    box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.25);
+  }
+  .hero-piece:hover .piece-cap,
+  .hero-piece:focus-visible .piece-cap { opacity: 1; transform: translate3d(0, 0, 0); }
+
+  /* 4 Large Outer Corner Cutouts */
+  .piece-dome { top: clamp(86px, 12vh, 134px); left: clamp(22px, 5vw, 110px); width: clamp(148px, 15.5vw, 252px); opacity: 0.94; }
+  .crop-dome { aspect-ratio: 464 / 590; filter: drop-shadow(0 24px 26px rgba(24, 52, 68, 0.15)); }
+  .crop-dome img { width: 116.3%; left: -8.1%; top: -19.4%; }
+  .piece-dome:hover .piece-float { filter: drop-shadow(0 34px 36px rgba(24, 52, 68, 0.22)); }
+  .piece-dome .piece-cap { left: 6px; bottom: -14px; }
+
+  .piece-stairs { top: clamp(92px, 13vh, 142px); right: clamp(20px, 4.8vw, 102px); width: clamp(160px, 16.5vw, 272px); opacity: 0.94; }
+  .crop-stairs { aspect-ratio: 464 / 557; clip-path: polygon(0 0, 100% 0, 100% 87%, 86% 87%, 86% 100%, 0 100%); }
+  .crop-stairs img { width: 116.3%; left: -8.1%; top: -69.0%; }
+  .piece-stairs .piece-float { filter: drop-shadow(0 22px 24px rgba(22, 32, 46, 0.14)); }
+  .piece-stairs:hover .piece-float { filter: drop-shadow(0 32px 34px rgba(22, 32, 46, 0.2)); }
+  .piece-stairs .piece-cap { right: 6px; bottom: -14px; }
+
+  .piece-samurai { bottom: clamp(-14px, -0.8vh, 0px); left: clamp(8px, 3.2vw, 76px); width: clamp(232px, 22.5vw, 372px); }
+  .crop-samurai { aspect-ratio: 665 / 670; filter: drop-shadow(0 22px 26px rgba(15, 23, 42, 0.14)); }
+  .crop-samurai img { width: 192.3%; left: 0%; top: -7.5%; }
+  .piece-samurai:hover .piece-float { filter: drop-shadow(0 30px 36px rgba(15, 23, 42, 0.2)); }
+  .piece-samurai .piece-cap { left: 22px; top: -6px; }
+
+  .piece-figure { bottom: clamp(4px, 1.4vh, 22px); right: clamp(12px, 3.6vw, 84px); width: clamp(208px, 20vw, 330px); }
+  .crop-figure { aspect-ratio: 518 / 490; }
+  .crop-figure img { width: 185.2%; left: -37.0%; top: -86.3%; }
+  .piece-figure .piece-cap { right: 12px; top: -10px; }
+
+  /* Middle plane copy stack */
+  .ahero-content { position: relative; z-index: 3; width: 100%; max-width: 780px; min-width: 0; padding: 28px 24px 18px; text-align: center; will-change: transform; }
+  .ahero-sub { margin: 0 auto 34px; max-width: 540px; font-size: clamp(0.98rem, 1.25vw, 1.12rem); font-weight: 500; line-height: 1.58; color: #485665; }
+  .ahero-ctas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-bottom: 20px; }
+
+  /* EU Flag (anime/layer_3.webp) tucked behind & slightly above npm button, tilted -37deg left, ~2/3 blue flag visible */
+  .npm-cta-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .eu-flag-wrap {
+    position: absolute;
+    left: -14px;
+    top: -32px;
+    width: 44px;
+    z-index: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 14px rgba(15, 38, 72, 0.28));
+  }
+  .crop-euflag { aspect-ratio: 86 / 145; }
+  .crop-euflag img { width: 1116%; left: -445%; top: -292%; }
+
+  .abtn {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    font: 600 13.5px var(--font-sans);
+    cursor: pointer;
+    border: 1px solid transparent;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.16s var(--ease-out), background 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease, color 0.18s ease;
+  }
+  .abtn:active { transform: scale(0.97); }
+
+  /* Live npm Downloads Button with crisp Copy -> Redirect animation */
+  .abtn-npm {
+    background: #fff;
+    border-color: rgba(203, 56, 55, 0.34);
+    color: #141a22;
+    box-shadow: 0 12px 24px -12px rgba(203, 56, 55, 0.38);
+    overflow: hidden;
+  }
+  .abtn-npm:hover {
+    border-color: #cb3837;
+    box-shadow: 0 16px 28px -12px rgba(203, 56, 55, 0.5);
+  }
+  .npm-btn-default,
+  .npm-btn-copied {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: opacity 0.22s var(--ease-out), transform 0.26s var(--ease-out);
+  }
+  .npm-btn-copied {
+    position: absolute;
+    inset: 0;
+    justify-content: center;
+    background: var(--em);
+    color: #fff;
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    pointer-events: none;
+  }
+  .abtn-npm.is-copied {
+    border-color: var(--em);
+    background: var(--em);
+    color: #fff;
+  }
+  .abtn-npm.is-copied .npm-btn-default {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  .abtn-npm.is-copied .npm-btn-copied {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  .npm-logo { display: inline-flex; width: 15px; height: 15px; color: #cb3837; flex-shrink: 0; }
+  .npm-logo :global(svg) { width: 15px; height: 15px; fill: currentColor; display: block; }
+  .npm-btn-lbl { color: #566370; font-weight: 500; font-size: 12.5px; }
+
+  .abtn-secondary { background: rgba(255, 255, 255, 0.86); border-color: rgba(29, 36, 43, 0.16); color: #141a22; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.2); }
+  .abtn-secondary:hover { background: #fff; border-color: rgba(29, 36, 43, 0.34); }
+
+  /* Black-and-white GitHub Live Stars button */
+  .abtn-gh-bw {
+    background: #11151b;
+    border-color: #11151b;
+    color: #fff;
+    padding: 9px 10px 9px 16px;
+    box-shadow: 0 12px 24px -14px rgba(17, 21, 27, 0.55);
+  }
+  .abtn-gh-bw:hover {
+    background: #000;
+    border-color: #000;
+  }
+  .gh-star-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #fff;
+    color: #11151b;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ahero-quick-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    min-width: 0;
+    padding: 6px 7px 6px 14px;
+    border-radius: 999px;
+    background: #141a22;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 18px 36px -18px rgba(15, 23, 42, 0.5);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #eef3f9;
+  }
+  .ahero-quick-copy code { min-width: 0; flex: 1; text-align: left; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .ahero-quick-copy code::-webkit-scrollbar { display: none; }
+  .ahero-copy-btn { flex-shrink: 0; font: 600 11.5px var(--font-sans); padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.12); color: #fff; cursor: pointer; transition: background 0.16s ease, transform 0.14s var(--ease-out); }
+  .ahero-copy-btn:hover { background: rgba(255, 255, 255, 0.22); }
+  .ahero-copy-btn:active { transform: scale(0.95); }
+  .ahero-copy-btn.copied { background: var(--em); border-color: var(--em); }
+
+  @media (max-width: 1180px) {
+    .ahero-content { max-width: 660px; }
+    .piece-dome { top: 84px; left: 2vw; width: clamp(120px, 14vw, 178px); }
+    .piece-stairs { top: 88px; right: 2vw; width: clamp(130px, 15vw, 194px); }
+    .piece-samurai { left: -4px; width: clamp(178px, 20vw, 258px); }
+    .piece-figure { right: 10px; width: clamp(158px, 18vw, 228px); }
+    .chip-lens { right: -42px; width: 64px; margin-top: -40px; }
+  }
+
+  @media (max-width: 680px) {
+    .ahero { min-height: 700px; height: 100dvh; }
+    .ahero-content { max-width: 100%; padding: 58px 18px 28px; }
+    .ahero-title { font-size: clamp(1.92rem, 8vw, 2.55rem); line-height: 1.09; }
+    .ahero-sub { font-size: 0.93rem; line-height: 1.5; margin-bottom: 28px; }
+    .abtn { padding: 9px 15px; font-size: 12.5px; }
+    .abtn-gh-bw { padding: 8px 9px 8px 14px; }
+    .ahero-quick-copy { border-radius: 14px; padding: 10px 10px 10px 12px; width: 100%; }
+    .ahero-quick-copy code { font-size: 10.5px; white-space: normal; word-break: break-word; line-height: 1.45; }
+    .ahero-bottom-fade { height: 92px; }
+    .piece-cap, .ahero-grid-glow { display: none; }
+    .chip-pillar { width: 20px; margin-left: -10px; margin-top: -30px; }
+    .chip-lens { width: 46px; right: -30px; margin-top: -28px; }
+    .eu-flag-wrap { width: 34px; left: -10px; top: -24px; }
+    .piece-dome { top: 74px; left: -2px; width: 84px; opacity: 0.92; }
+    .piece-stairs { top: 76px; right: -2px; width: 94px; opacity: 0.92; }
+    .piece-samurai { bottom: -8px; left: -10px; width: 126px; opacity: 0.92; }
+    .piece-figure { bottom: 6px; right: -6px; width: 116px; opacity: 0.94; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-piece, .piece-float, .piece-entry, .ahero-title, .hero-enter-copy, .hero-enter-cta, .hero-enter-bar, .ahero-grid-glow {
+      animation: none !important;
+      transition: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+    }
+    .entry-flag { transform: rotate(-37deg) !important; }
+    .ahero-grid-glow { display: none; }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const hero = document.getElementById('ahero');
+    const content = document.getElementById('ahero-content');
+    const gridGlow = document.getElementById('ahero-grid-glow');
+    const pieces = Array.from(document.querySelectorAll('#ahero .hero-piece'));
+    if (!hero || !content) return;
+
+    // 1. Live GitHub Stars + All-Time npm Downloads (fetched fresh on every page load)
+    const fmt = (n) => {
+      if (!Number.isFinite(n)) return '—';
+      if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M';
+      if (n >= 10_000) return (n / 1_000).toFixed(1).replace(/\.0$/, '') + 'k';
+      return n.toLocaleString('en-US');
+    };
+
+    const starEl = document.getElementById('gh-star-count');
+    fetch('https://api.github.com/repos/Harshal-Patel-In/interactive-2-5d-parallax', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (starEl && data && typeof data.stargazers_count === 'number') {
+          starEl.textContent = fmt(data.stargazers_count);
+        }
+      })
+      .catch(() => {});
+
+    const npmBtn = document.getElementById('btn-npm-live');
+    const dlEl = document.getElementById('npm-dl-count');
+    const pkg = npmBtn?.dataset.npmPkg || 'interactive-2-5d-parallax';
+    const today = new Date().toISOString().slice(0, 10);
+    fetch(`https://api.npmjs.org/downloads/range/2020-01-01:${today}/${pkg}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!dlEl || !data || !Array.isArray(data.downloads)) return;
+        const total = data.downloads.reduce((sum, d) => sum + (Number(d.downloads) || 0), 0);
+        dlEl.textContent = fmt(total);
+      })
+      .catch(() => {});
+
+    // 2. Click npm button: copy command -> play "Copied!" animation -> open npm in NEW TAB
+    if (npmBtn) {
+      let busy = false;
+      npmBtn.addEventListener('click', () => {
+        if (busy) return;
+        busy = true;
+        const cmd = npmBtn.dataset.npmCmd || 'npm install interactive-2-5d-parallax';
+        const url = npmBtn.dataset.npmUrl || 'https://www.npmjs.com/package/interactive-2-5d-parallax';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(cmd).catch(() => {});
+        }
+        npmBtn.classList.add('is-copied');
+        setTimeout(() => {
+          window.open(url, '_blank', 'noopener,noreferrer');
+          setTimeout(() => {
+            npmBtn.classList.remove('is-copied');
+            busy = false;
+          }, 550);
+        }, 950);
+      });
+    }
+
+    // 3. Scroll target for seated figure button
+    pieces.forEach((el) => {
+      const target = el.getAttribute('data-scroll-to');
+      if (target) {
+        el.addEventListener('click', () => {
+          const dest = document.querySelector(target);
+          if (dest) dest.scrollIntoView({ behavior: 'smooth' });
+        });
+      }
+    });
+
+    const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (rm || !pieces.length) return;
+
+    const meta = pieces.map((el) => ({
+      el,
+      depth: Number(el.dataset.depth || 20),
+      tilt: Number(el.dataset.tilt || 1.5),
+      phase: Number(el.dataset.phase || 0),
+    }));
+
+    let tx = 0, ty = 0, px = 0, py = 0;
+    let mx = -400, my = -400, smx = -400, smy = -400;
+    let pointerActive = false, lastMove = 0, inView = true, scrollNorm = 0;
+
+    function updateTransforms(t) {
+      const scrollLift = scrollNorm * 34;
+      content.style.transform = `translate3d(${(-px * 5).toFixed(2)}px, ${(-py * 3.5 + scrollNorm * 22).toFixed(2)}px, 0)`;
+
+      if (gridGlow && pointerActive) {
+        smx += (mx - smx) * 0.22;
+        smy += (my - smy) * 0.22;
+        hero.style.setProperty('--mx', `${smx.toFixed(1)}px`);
+        hero.style.setProperty('--my', `${smy.toFixed(1)}px`);
+      }
+
+      for (const m of meta) {
+        const idleX = Math.sin(t * 0.55 + m.phase) * 3.5;
+        const idleY = Math.cos(t * 0.42 + m.phase * 1.3) * 5;
+        const dx = px * m.depth + idleX;
+        const dy = py * (m.depth * 0.72) + idleY - scrollLift * (m.depth / 28);
+        const rot = px * m.tilt + Math.sin(t * 0.36 + m.phase) * 0.6;
+        m.el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+      }
+    }
+
+    hero.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const r = hero.getBoundingClientRect();
+      mx = e.clientX - r.left;
+      my = e.clientY - r.top;
+      if (!pointerActive) {
+        smx = mx; smy = my;
+        pointerActive = true;
+        gridGlow?.classList.add('is-lit');
+      }
+      tx = Math.max(-1, Math.min(1, (mx / r.width - 0.5) * 2));
+      ty = Math.max(-1, Math.min(1, (my / r.height - 0.5) * 2));
+      lastMove = performance.now();
+    }, { passive: true });
+
+    hero.addEventListener('pointerleave', () => {
+      pointerActive = false;
+      gridGlow?.classList.remove('is-lit');
+      tx = 0; ty = 0;
+      lastMove = performance.now();
+    }, { passive: true });
+
+    addEventListener('scroll', () => {
+      scrollNorm = Math.max(0, Math.min(1, window.scrollY / Math.max(1, hero.offsetHeight)));
+    }, { passive: true });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        inView = entries[0]?.isIntersecting ?? true;
+      }, { threshold: 0.02 }).observe(hero);
+    }
+
+    function tick(now) {
+      requestAnimationFrame(tick);
+      if (document.hidden || !inView) return;
+      const t = now / 1000;
+      if (now - lastMove > 2800) {
+        tx = Math.sin(t * 0.38) * 0.25;
+        ty = Math.cos(t * 0.29) * 0.2;
+      }
+      px += (tx - px) * 0.065;
+      py += (ty - py) * 0.065;
+      updateTransforms(t);
+    }
+
+    requestAnimationFrame(tick);
+  })();
+</script>

@@ -1,0 +1,61 @@
+# interactive-2-5d-parallax (v4.5.1) - Full Reference for LLMs and Search Agents
+
+Product: interactive-2-5d-parallax
+Author: Harshal-Patel-In
+License: MIT
+Repository: https://github.com/Harshal-Patel-In/interactive-2-5d-parallax
+npm: https://www.npmjs.com/package/interactive-2-5d-parallax
+skills.sh: https://skills.sh/Harshal-Patel-In/interactive-2-5d-parallax
+Context7: https://context7.com/harshal-patel-in/interactive-2-5d-parallax
+DeepWiki: https://deepwiki.com/Harshal-Patel-In/interactive-2-5d-parallax
+GitDiagram: https://gitdiagram.com/harshal-patel-in/interactive-2-5d-parallax
+
+## Summary
+interactive-2-5d-parallax is an open-source AI agent skill (agentskills.io) and Model Context Protocol (MCP) server that converts multi-layer 2D PNG, JPG, or WebP artwork (from Photoshop, Figma, or AI exports) into interactive, deployable 2.5D multiplane WebGL scenes using either Zero-Build Three.js HTML (Track A) or React Three Fiber / R3F Studio (Track B).
+
+It is NOT a single-photo depth-video generator (like Immersity AI or DepthFlow); it produces interactive web scenes with live pointer, scroll, and gyroscope depth, edge-safe optics across 9:16 to 21:9 aspect ratios, selective wind/rigid masking, mapped Depth-of-Field, and a Live Studio HUD.
+
+## Key Claims (Accurate Scope)
+- Zero API keys and no cloud AI calls; core image analysis, prop splitting, scaffolding, and MCP run locally in Node.js 18+ or Bun.
+- Offline-capable: Track A (--mode=lite) defaults to Three.js via esm.sh CDN; pass --vendor-three to bundle three.module.min.js locally for strict offline/air-gapped use.
+- Zero runtime npm dependencies for the skill scripts and MCP server. Track B (--mode=r3f) generated projects use standard peer dependencies: three, @react-three/fiber, @react-three/drei, @react-three/postprocessing, pinned postprocessing "6.37.7", and meshline.
+- Supported environments with documented manifests/guides: Claude Code, OpenAI Codex CLI, Google Antigravity / Gemini CLI, Cursor IDE, MCP clients (ChatGPT Apps SDK HTTP / Claude Desktop stdio), skills.sh, Context7, npm.
+
+## Installation
+- Universal Agent Skills CLI (skills.sh): npx skills add Harshal-Patel-In/interactive-2-5d-parallax --skill interactive-2-5d-parallax
+- npm + MCP binary: npm install interactive-2-5d-parallax | npx -y -p interactive-2-5d-parallax parallax-mcp
+- Claude Code Marketplace: /plugin marketplace add Harshal-Patel-In/interactive-2-5d-parallax && /plugin install interactive-2-5d-parallax@interactive-2-5d-parallax-marketplace
+- Antigravity / Gemini CLI: agy plugin install https://github.com/Harshal-Patel-In/interactive-2-5d-parallax | gemini skills install https://github.com/Harshal-Patel-In/interactive-2-5d-parallax --path skills/interactive-2-5d-parallax
+- Context7 CLI: npx ctx7 skills install /Harshal-Patel-In/interactive-2-5d-parallax interactive-2-5d-parallax
+- ChatGPT Apps / Remote HTTP MCP: PARALLAX_MCP_TOKEN=<secret> npm run mcp:http (POST http://127.0.0.1:8787/mcp with Bearer token)
+
+## Quickstart CLI Commands (node or bun)
+1. Analyze layers (7D CV forensics + optional QA contact sheet):
+   node skills/interactive-2-5d-parallax/scripts/analyze-layers.mjs ./layers --qa-html
+2. Split crowded multi-prop sheets with hero avoid-box and provenance report:
+   node skills/interactive-2-5d-parallax/scripts/split-components.mjs repack-peripheral ./layers/prop-sheet.png --out ./layers/prop-sheet-clean.png --avoid-box x0,y0,x1,y1 --report .parallax/split-report.json
+3. Scaffold output:
+   Track A (Zero-Build Lite HTML): node skills/interactive-2-5d-parallax/scripts/scaffold-scene.mjs ./layers --mode=lite --copy-to ./resources --write .
+   Track B (Pro R3F Studio): node skills/interactive-2-5d-parallax/scripts/scaffold-scene.mjs ./layers --mode=r3f --copy-to src/resources --write .
+
+## Core Features
+- 7D Pixel + Header CV Engine (analyze-layers.mjs): Pure-JS PNG/JPEG/WebP header & scanline decoder detecting edge topology (FULL_WIDTH_TERRAIN, CORNER_VIGNETTE, FLOATING_CUTOUT, LOOPABLE_STRIP), occlusion, baked drop shadows, pixel-art status, light bias, and corner watermark specks.
+- Cohesive Multi-Prop Splitter (split-components.mjs): Extracts isolated objects with soft halos, accepts normalized --avoid-box hero exclusion bounds, and emits --report JSON provenance manifests (kept/removed status, sourceBox, destBox, sourcePxBox, areaPx, dx, dy, scale).
+- Bidirectional Framing Engine: Supports 9:16, 4:5, 1:1, 4:3, 16:9, and 21:9 with independent desktop/mobile modes (Cinema Fit contain-blur, Smart Pan smart-crop, Wide Stage panoramic spread with full-bleed protection for FULL_WIDTH_TERRAIN and CORNER_VIGNETTE layers).
+- Selective Optical Masking: Wind/flutter masks anchored to root pivots, rigid guards locking architecture/armor/weapons/brass at zero warp, additive light emitters, and mapped orthographic/perspective Depth-of-Field (pin postprocessing to 6.37.7).
+- Dual Output Tracks: Track A (single self-contained HTML, zero React required) and Track B (React/Vite/R3F studio with Live Studio HUD, spatial pin notes, depth-map inspector, and 5s .webm loop export).
+- Built-In Zero-Key MCP Server (mcp-server.mjs): Exposes analyze_layers, scaffold_parallax_scene, split_prop_sheet, and check_environment over stdio and Streamable HTTP.
+- Review-First Workflow: Analyzes assets, narrates scene direction, presents an ASCII blueprint, and waits for explicit user confirmation before writing scene code.
+
+## FAQ
+Q: Does it work without React?
+A: Yes. Track A (--mode=lite) outputs a single zero-build HTML file; Track B (--mode=r3f) is the React/R3F option.
+
+Q: Is it offline-capable?
+A: Yes. All scripts run locally without API keys. Track A defaults to Three.js via esm.sh CDN; pass --vendor-three to bundle Three.js locally for air-gapped use.
+
+Q: What if global ~/.agents/skills/ scripts return Access is denied?
+A: That indicates a restricted workspace terminal sandbox boundary rather than a broken install. Run the script command outside the sandbox after approval or install the skill inside the project workspace.
+
+## Provenance
+Inspired by the pmndrs Zustand demo (https://github.com/pmndrs/zustand/tree/main/examples/demo). MIT Licensed.

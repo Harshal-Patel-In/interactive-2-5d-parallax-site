@@ -1,0 +1,21 @@
+# interactive-2-5d-parallax
+
+> Open-source AI agent skill and zero-key MCP server that turns multi-layer PNG, JPG, or WebP artwork into deployable interactive 2.5D WebGL scenes (Zero-Build Three.js HTML or React Three Fiber).
+
+## Docs & Resources
+- [Full LLM Reference](/llms-full.txt): Complete CLI commands, architecture, claims, and FAQ for AI agents.
+- [Documentation](/docs): Installation, MCP setup, and workflow guides.
+- [About](/about): Project provenance, license (MIT), and author links.
+
+## Interactive Demos
+- [Fig 1: Samurai Sunset (16:9)](/demos/samurai): Selective wind, rigid guards, light emitters, and mapped DoF.
+- [Fig 2: Astral Observatory (9:16 to 16:9)](/demos/astral): Cinema Fit, Smart Pan, Wide Stage framing, and prop splitting JSON report.
+- [Fig 3: Developer Night Room (16:9)](/demos/devroom): Analyzed z-depths, baked-shadow rigid guards, and monitor emitters.
+
+## Official Links
+- GitHub: https://github.com/Harshal-Patel-In/interactive-2-5d-parallax
+- npm (v4.5.1): https://www.npmjs.com/package/interactive-2-5d-parallax
+- skills.sh: https://skills.sh/Harshal-Patel-In/interactive-2-5d-parallax
+- Context7: https://context7.com/harshal-patel-in/interactive-2-5d-parallax
+- DeepWiki: https://deepwiki.com/Harshal-Patel-In/interactive-2-5d-parallax
+- GitDiagram: https://gitdiagram.com/harshal-patel-in/interactive-2-5d-parallax

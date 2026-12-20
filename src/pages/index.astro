@@ -1,0 +1,273 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroStage from '../components/HeroStage.astro';
+import PlatformMarquee from '../components/PlatformMarquee.astro';
+import ParallaxBook from '../components/ParallaxBook.astro';
+import InstallHub from '../components/InstallHub.astro';
+import CopyCommand from '../components/CopyCommand.astro';
+import { SITE, FAQS } from '../data/site';
+---
+
+<BaseLayout canonicalPath="/" includeFaq={true} heroOverlayHeader={true}>
+  <!-- 1. FULL-VIEWPORT AWWWARDS 2.5D PARALLAX HERO -->
+  <HeroStage />
+
+  <!-- 2. FROSTED-GLASS PLATFORM ICON MARQUEE -->
+  <PlatformMarquee />
+
+  <!-- 3. WHY IT IS DIFFERENT (COMPARISON) -->
+  <section class="section-tight" id="compare">
+    <div class="wrap">
+      <div class="section-head" data-reveal="heading">
+        <span class="section-kicker">Why It Is Different</span>
+        <h2>Built for shippable web scenes, not baked video loops.</h2>
+        <p>
+          Single-image depth tools and multi-layer WebGL engines solve different problems.
+          Use them as complementary tools depending on your source assets and output target.
+        </p>
+      </div>
+
+      <div class="table-wrap" data-reveal="mask">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Aspect</th>
+              <th>Single-Image Depth Tools<br /><span style="font-weight:500">(e.g., Immersity AI (formerly LeiaPix), DepthFlow)</span></th>
+              <th class="hl">interactive-2-5d-parallax</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Input</td>
+              <td>One flattened photograph or illustration</td>
+              <td class="hl">Multi-layer PNG, JPG, or WebP asset pack</td>
+            </tr>
+            <tr>
+              <td>Output Format</td>
+              <td>Rendered video or looping animation file</td>
+              <td class="hl">Interactive, deployable web scene (Lite HTML or R3F code)</td>
+            </tr>
+            <tr>
+              <td>Interactivity</td>
+              <td>Pre-baked camera path</td>
+              <td class="hl">Live pointer, scroll, and gyroscope depth + DoF focus</td>
+            </tr>
+            <tr>
+              <td>Quality Controls</td>
+              <td>Depth-map adjustment</td>
+              <td class="hl">Layer topology CV, prop splitting with JSON report, edge-safe framing (9:16 to 21:9), selective wind/rigid masks</td>
+            </tr>
+            <tr>
+              <td>Agent Integration</td>
+              <td>Standalone tool / OSS CLI or ComfyUI workflow</td>
+              <td class="hl">Coding-agent skill + built-in zero-key MCP server</td>
+            </tr>
+            <tr>
+              <td>Best Use Case</td>
+              <td>Fast social video posts from a single photo</td>
+              <td class="hl">Production web heroes, portfolios, and interactive showcases</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. INTERACTIVE 3-PAGE DIORAMA LAB -->
+  <section class="section" id="demos">
+    <div class="wrap" style="margin-bottom:20px">
+      <div class="section-head" style="margin-bottom:14px" data-reveal="heading">
+        <span class="section-kicker">Interactive Diorama Lab</span>
+        <h2>Inspect every plate, mask &amp; camera view.</h2>
+        <p>
+          Explore three analyzed multi-layer scenes directly in the browser, or open any demo on its own page.
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" data-reveal="stagger">
+        <a href="/demos/samurai" class="btn btn-sm">Fig 1 &middot; Samurai</a>
+        <a href="/demos/astral" class="btn btn-sm">Fig 2 &middot; Astral Observatory</a>
+        <a href="/demos/devroom" class="btn btn-sm">Fig 3 &middot; Dev Room</a>
+      </div>
+    </div>
+    <div class="wrap-book" data-reveal="mask">
+      <ParallaxBook initialScene="samurai" />
+    </div>
+  </section>
+
+  <!-- 5. 10-PLATFORM INTERACTIVE INSTALL HUB -->
+  <InstallHub />
+
+  <!-- 6. HOW IT WORKS (3 STEPS) -->
+  <section class="section-tight" id="workflow">
+    <div class="wrap">
+      <div class="section-head" data-reveal="heading">
+        <span class="section-kicker">Review-First Workflow</span>
+        <h2>Blueprint before code.</h2>
+        <p>No blind file generation. The skill inspects your layers first, presents a clear visual plan, and only writes scene files after you approve.</p>
+      </div>
+      <div class="steps-grid" data-reveal="stagger">
+        <div class="card-white step-card">
+          <span class="step-num">1</span>
+          <h3>Inspect Locally</h3>
+          <p>Runs pure-JS 7D boundary, occlusion, shadow, and corner-speck analysis directly on your PNG, JPG, or WebP assets with optional QA contact sheet.</p>
+        </div>
+        <div class="card-white step-card">
+          <span class="step-num">2</span>
+          <h3>Approve Blueprint</h3>
+          <p>Reviews art direction, framing choices across 9:16 to 21:9, and any prop splits in an ASCII blueprint before writing project files.</p>
+        </div>
+        <div class="card-white step-card">
+          <span class="step-num">3</span>
+          <h3>Build &amp; Verify</h3>
+          <p>Scaffolds zero-build Lite HTML or a React Three Fiber studio and validates against the five-point optical floor (zero seams, UV streaks, or double shadows).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. DEEP FEATURES + MCP CARD -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head" data-reveal="heading">
+        <span class="section-kicker">Engineering Capabilities</span>
+        <h2>Built to prevent the common failure modes of 2.5D web scenes.</h2>
+      </div>
+      <div class="features-grid" data-reveal="stagger">
+        <div class="card-white feat-card">
+          <div class="feat-icon"><img src="/icons/scan-eye.svg" alt="" /></div>
+          <h3>Prevents seams, cropping &amp; wrong motion</h3>
+          <p>7D pixel and header forensics detects edge topology, baked shadows, pixel-art assets, and light bias locally with zero Python or cloud uploads.</p>
+          <span class="feat-tag">analyze-layers.mjs</span>
+        </div>
+        <div class="card-white feat-card">
+          <div class="feat-icon"><img src="/icons/scissors.svg" alt="" /></div>
+          <h3>Clears hero-blocking prop sheets</h3>
+          <p>Extracts cohesive clusters around custom hero <code>--avoid-box</code> bounds and exports exact <code>--report</code> JSON provenance for kept and removed props.</p>
+          <span class="feat-tag">split-components.mjs</span>
+        </div>
+        <div class="card-white feat-card">
+          <div class="feat-icon"><img src="/icons/smartphone.svg" alt="" /></div>
+          <h3>Frames cleanly from 9:16 to 21:9</h3>
+          <p>Independent desktop and mobile framing modes (Cinema Fit, Smart Pan, Wide Stage) with full-bleed protection prevent vertical side seams on portrait art.</p>
+          <span class="feat-tag">Scene.jsx / liteTemplate.html</span>
+        </div>
+        <div class="card-white feat-card">
+          <div class="feat-icon"><img src="/icons/layers.svg" alt="" /></div>
+          <h3>Dual output tracks</h3>
+          <p><strong>Track A (--mode=lite)</strong> ships one self-contained HTML file (uses esm.sh CDN by default; add <code>--vendor-three</code> for offline). <strong>Track B (--mode=r3f)</strong> scaffolds Vite/R3F Studio with peer deps (postprocessing pinned at 6.37.7).</p>
+          <span class="feat-tag">scaffold-scene.mjs</span>
+        </div>
+        <div class="card-white feat-card feat-wide" id="mcp">
+          <div class="feat-icon"><img src="/icons/plug.svg" alt="" /></div>
+          <h3>Built-in zero-key MCP server (stdio + Streamable HTTP)</h3>
+          <p>Connect Claude Desktop, Cursor, or ChatGPT Apps SDK directly to local scene tooling with zero API keys. Exposes <code>analyze_layers</code>, <code>scaffold_parallax_scene</code>, <code>split_prop_sheet</code>, and <code>check_environment</code> over JSON-RPC 2.0.</p>
+          <div style="margin-top:10px">
+            <CopyCommand command={SITE.mcpCmd} />
+          </div>
+          <span class="feat-tag">mcp-server.mjs &middot; zero runtime npm deps</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. LOCAL CLI WORKFLOW (FULL UNCLIPPED WRAPPED COMMANDS) -->
+  <section class="section-tight" id="quickstart">
+    <div class="wrap">
+      <div class="section-head" data-reveal="heading">
+        <span class="section-kicker">Local CLI Workflow</span>
+        <h2>Run the scripts directly with Node or Bun.</h2>
+        <p>Every command wraps cleanly with zero clipping or horizontal scrollbars.</p>
+      </div>
+      <div class="qs-grid">
+        <div data-reveal="stagger">
+          <div class="qs-step">
+            <div class="qs-label">1. Analyze layers <span>optional --qa-html writes contact sheet</span></div>
+            <CopyCommand command="node skills/interactive-2-5d-parallax/scripts/analyze-layers.mjs ./layers --qa-html" />
+          </div>
+          <div class="qs-step">
+            <div class="qs-label">2. Split crowded props (optional) <span>with hero avoid-box &amp; report</span></div>
+            <CopyCommand command="node skills/interactive-2-5d-parallax/scripts/split-components.mjs repack-peripheral ./layers/prop-sheet.png --out ./layers/prop-sheet-clean.png --avoid-box 0.24,0.34,0.72,0.72 --report .parallax/split-report.json" />
+          </div>
+          <div class="qs-step">
+            <div class="qs-label">3a. Build Track A (Zero-Build Lite HTML) <span>add --vendor-three for offline</span></div>
+            <CopyCommand command="node skills/interactive-2-5d-parallax/scripts/scaffold-scene.mjs ./layers --mode=lite --copy-to ./resources --write ." />
+          </div>
+          <div class="qs-step">
+            <div class="qs-label">3b. Build Track B (Pro R3F Studio) <span>React + Vite + R3F</span></div>
+            <CopyCommand command="node skills/interactive-2-5d-parallax/scripts/scaffold-scene.mjs ./layers --mode=r3f --copy-to src/resources --write ." />
+          </div>
+        </div>
+
+        <pre class="report-box" data-reveal="mask" aria-label="Sample 7D analyzer output"><code><span class="k">2.5D PARALLAX 7D FORENSIC REPORT v4.5 (5 Assets)</span>
+Target: ./layers
+<span class="k">Aspect Regime:</span> 1.7 (LANDSCAPE) | Recommended Framing: smart-crop
+<span class="k">Pack Archetype:</span> PRE_COMPOSED_SCENE (Occluded=0, MultiPropSheets=0)
+<span class="k">Backdrop Tone:</span> #98678a (Dark / Moody)
+<span class="k">Pre-Baked Shadows:</span> None (Poisson Penumbra 0.25 available)</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. EDITORIAL TWO-COLUMN FAQ -->
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="faq-layout">
+        <div class="faq-aside" data-reveal="heading">
+          <span class="section-kicker">FAQ</span>
+          <h2>Straight answers.</h2>
+          <p>Everything you need to know about dependencies, offline bundles, React vs. zero-build HTML, and sandboxes.</p>
+          <a href={SITE.links.github + '/issues'} target="_blank" rel="noopener noreferrer" class="faq-aside-link">
+            Ask a question on GitHub &rarr;
+          </a>
+        </div>
+
+        <div class="faq-list" id="faq-accordion" data-reveal="stagger">
+          {FAQS.map((f, idx) => (
+            <div class="faq-item" data-faq-item>
+              <button
+                type="button"
+                class="faq-trigger"
+                aria-expanded="false"
+                aria-controls={`faq-panel-${idx}`}
+                id={`faq-trigger-${idx}`}
+              >
+                <span class="faq-num">{String(idx + 1).padStart(2, '0')}</span>
+                <span class="faq-q">{f.q}</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+              <div class="faq-panel" id={`faq-panel-${idx}`} role="region" aria-labelledby={`faq-trigger-${idx}`}>
+                <div class="faq-panel-inner">
+                  <p>{f.a}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const list = document.getElementById('faq-accordion');
+      if (!list) return;
+      const items = Array.from(list.querySelectorAll('[data-faq-item]'));
+      const setOpen = (item, open) => {
+        item.classList.toggle('is-open', open);
+        const btn = item.querySelector('.faq-trigger');
+        if (btn) btn.setAttribute('aria-expanded', String(open));
+      };
+      items.forEach((item) => {
+        const btn = item.querySelector('.faq-trigger');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          const willOpen = !item.classList.contains('is-open');
+          items.forEach((other) => {
+            if (other !== item) setOpen(other, false);
+          });
+          setOpen(item, willOpen);
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

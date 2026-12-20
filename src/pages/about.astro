@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title="About Harshal-Patel-In - interactive-2-5d-parallax"
+  description="Creator profile, project provenance, official links, and MIT licensing for interactive-2-5d-parallax by Harshal-Patel-In."
+  canonicalPath="/about"
+  breadcrumb={[
+    { name: 'Home', item: SITE.url },
+    { name: 'About', item: `${SITE.url}/about` },
+  ]}
+>
+  <section class="section-tight">
+    <div class="wrap" style="max-width:820px">
+      <span class="pill">About &amp; Provenance</span>
+      <h1 style="margin:12px 0 8px;font-size:clamp(1.8rem,3vw,2.4rem);letter-spacing:-.025em">
+        Harshal Patel ({SITE.author})
+      </h1>
+      <p style="margin:0 0 24px;color:var(--mu)">
+        Developer and maintainer of <strong>{SITE.name}</strong> (v{SITE.version}).
+      </p>
+
+      <div class="prose-card">
+        <h2>Profile</h2>
+        <p>
+          <strong>Harshal-Patel-In</strong> builds open-source creative developer tooling and agent skills focused on deterministic, local-first WebGL workflows.
+        </p>
+      </div>
+
+      <div class="prose-card">
+        <h2>Project Provenance &amp; Licensing</h2>
+        <ul>
+          <li><strong>License:</strong> MIT License (see repository <code>LICENSE</code>).</li>
+          <li><strong>Inspiration:</strong> Inspired by the <a href={SITE.links.zustandDemo} target="_blank" rel="noopener noreferrer" style="text-decoration:underline">pmndrs Zustand demo</a>.</li>
+          <li><strong>Demo Layer Rights:</strong> Sample artwork plates shown in the interactive showcase are for demonstration; verify or replace third-party plates before commercial redistribution.</li>
+        </ul>
+      </div>
+
+      <div class="prose-card">
+        <h2>Official Links</h2>
+        <ul>
+          <li><strong>Live site:</strong> <code>{SITE.links.liveSite}</code></li>
+          <li><strong>GitHub:</strong> <a href={SITE.links.github} target="_blank" rel="noopener noreferrer" style="text-decoration:underline">{SITE.links.github}</a></li>
+          <li><strong>npm:</strong> <a href={SITE.links.npm} target="_blank" rel="noopener noreferrer" style="text-decoration:underline">{SITE.links.npm}</a></li>
+          <li><strong>skills.sh:</strong> <a href={SITE.links.skillsSh} target="_blank" rel="noopener noreferrer" style="text-decoration:underline">{SITE.links.skillsSh}</a></li>
+          <li><strong>Context7:</strong> <a href={SITE.links.context7} target="_blank" rel="noopener noreferrer" style="text-decoration:underline">{SITE.links.context7}</a></li>
+          <li><strong>DeepWiki:</strong> <a href={SITE.links.deepwiki} target="_blank" rel="noopener noreferrer" style="text-decoration:underline">{SITE.links.deepwiki}</a></li>
+          <li><strong>GitDiagram:</strong> <a href={SITE.links.gitdiagram} target="_blank" rel="noopener noreferrer" style="text-decoration:underline">{SITE.links.gitdiagram}</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
