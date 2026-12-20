@@ -13,6 +13,7 @@ const { pageTitle = SITE.title, pageUrl, includeFaq = false, breadcrumb = [] } =
 const graph: Record<string, unknown>[] = [
   {
     '@type': 'SoftwareApplication',
+    '@id': `${SITE.url}/#software`,
     name: SITE.name,
     applicationCategory: 'DeveloperApplication',
     operatingSystem: 'Cross-platform (Node.js 18+ / Bun)',
@@ -40,11 +41,7 @@ const graph: Record<string, unknown>[] = [
     version: SITE.version,
     programmingLanguage: ['JavaScript', 'GLSL', 'JSX'],
     runtimePlatform: 'Node.js 18+ / Bun',
-    targetProduct: {
-      '@type': 'SoftwareApplication',
-      name: SITE.name,
-      url: SITE.url,
-    },
+    targetProduct: { '@id': `${SITE.url}/#software` },
     author: { '@id': `${SITE.url}/#author` },
   },
   {
