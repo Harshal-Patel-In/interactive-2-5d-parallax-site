@@ -1,4 +1,6 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroStage from '../components/HeroStage.astro';
 import PlatformMarquee from '../components/PlatformMarquee.astro';
@@ -6,6 +8,22 @@ import ParallaxBook from '../components/ParallaxBook.astro';
 import InstallHub from '../components/InstallHub.astro';
 import CopyCommand from '../components/CopyCommand.astro';
 import { SITE, FAQS } from '../data/site';
+
+const brandDir = path.join(process.cwd(), 'public', 'brands');
+function mcpBrandSvg(file: string): string {
+  try {
+    return fs.readFileSync(path.join(brandDir, file), 'utf-8')
+      .replace(/<title>.*?<\/title>/i, '')
+      .replace('<svg ', '<svg aria-hidden="true" width="13" height="13" style="display:block;fill:currentColor;flex-shrink:0" ');
+  } catch {
+    return '';
+  }
+}
+const MCP_ICONS = {
+  claude: mcpBrandSvg('claude.svg'),
+  cursor: mcpBrandSvg('cursor.svg'),
+  openai: mcpBrandSvg('openai.svg'),
+};
 ---
 
 <BaseLayout canonicalPath="/" includeFaq={true} heroOverlayHeader={true}>
@@ -125,50 +143,270 @@ import { SITE, FAQS } from '../data/site';
     </div>
   </section>
 
-  <!-- 7. DEEP FEATURES + MCP CARD -->
+  <!-- 7. ENGINEERING CAPABILITIES (VISUAL BENTO WITH REAL INLINE WORKED PROOF) -->
   <section class="section" id="features">
     <div class="wrap">
       <div class="section-head" data-reveal="heading">
         <span class="section-kicker">Engineering Capabilities</span>
         <h2>Built to prevent the common failure modes of 2.5D web scenes.</h2>
+        <p>Four zero-dependency modules backed by real visual output from the Diorama Lab.</p>
       </div>
-      <div class="features-grid" data-reveal="stagger">
-        <div class="card-white feat-card">
-          <div class="feat-icon"><img src="/icons/scan-eye.svg" alt="" /></div>
-          <h3>Prevents seams, cropping &amp; wrong motion</h3>
-          <p>7D pixel and header forensics detects edge topology, baked shadows, pixel-art assets, and light bias locally with zero Python or cloud uploads.</p>
-          <span class="feat-tag">analyze-layers.mjs</span>
-        </div>
-        <div class="card-white feat-card">
-          <div class="feat-icon"><img src="/icons/scissors.svg" alt="" /></div>
-          <h3>Clears hero-blocking prop sheets</h3>
-          <p>Extracts cohesive clusters around custom hero <code>--avoid-box</code> bounds and exports exact <code>--report</code> JSON provenance for kept and removed props.</p>
-          <span class="feat-tag">split-components.mjs</span>
-        </div>
-        <div class="card-white feat-card">
-          <div class="feat-icon"><img src="/icons/smartphone.svg" alt="" /></div>
-          <h3>Frames cleanly from 9:16 to 21:9</h3>
-          <p>Independent desktop and mobile framing modes (Cinema Fit, Smart Pan, Wide Stage) with full-bleed protection prevent vertical side seams on portrait art.</p>
-          <span class="feat-tag">Scene.jsx / liteTemplate.html</span>
-        </div>
-        <div class="card-white feat-card">
-          <div class="feat-icon"><img src="/icons/layers.svg" alt="" /></div>
-          <h3>Dual output tracks</h3>
-          <p><strong>Track A (--mode=lite)</strong> ships one self-contained HTML file (uses esm.sh CDN by default; add <code>--vendor-three</code> for offline). <strong>Track B (--mode=r3f)</strong> scaffolds Vite/R3F Studio with peer deps (postprocessing pinned at 6.37.7).</p>
-          <span class="feat-tag">scaffold-scene.mjs</span>
-        </div>
-        <div class="card-white feat-card feat-wide" id="mcp">
-          <div class="feat-icon"><img src="/icons/plug.svg" alt="" /></div>
-          <h3>Built-in zero-key MCP server (stdio + Streamable HTTP)</h3>
-          <p>Connect Claude Desktop, Cursor, or ChatGPT Apps SDK directly to local scene tooling with zero API keys. Exposes <code>analyze_layers</code>, <code>scaffold_parallax_scene</code>, <code>split_prop_sheet</code>, and <code>check_environment</code> over JSON-RPC 2.0.</p>
-          <div style="margin-top:10px">
-            <CopyCommand command={SITE.mcpCmd} />
+      <div class="bento-grid" data-reveal="stagger">
+        <!-- 1. 7D Layer Forensics (with mini 5-plate depth stack visual) -->
+        <article class="bento-card bento-wide">
+          <div class="bento-visual bento-stack-vis" aria-hidden="true">
+            <div class="mini-plate" style="--i:0"><img src="/demos/manga/layer_0.webp" alt="" width="240" height="135" loading="lazy" /><span>z 0</span></div>
+            <div class="mini-plate" style="--i:1"><img src="/demos/manga/layer_1.webp" alt="" width="240" height="135" loading="lazy" /><span>z 7.7</span></div>
+            <div class="mini-plate" style="--i:2"><img src="/demos/manga/layer_2.webp" alt="" width="240" height="135" loading="lazy" /><span>z 19.6</span></div>
+            <div class="mini-plate is-hero" style="--i:3"><img src="/demos/manga/layer_3.webp" alt="" width="240" height="135" loading="lazy" /><span>z 33.9</span></div>
+            <div class="mini-plate" style="--i:4"><img src="/demos/manga/layer_4.webp" alt="" width="240" height="135" loading="lazy" /><span>z 50</span></div>
           </div>
-          <span class="feat-tag">mcp-server.mjs &middot; zero runtime npm deps</span>
+          <div class="bento-body">
+            <div class="feat-head">
+              <span class="feat-file">analyze-layers.mjs</span>
+              <a href="/demos/devroom" class="feat-proof-link">Inspect Fig 3 &rarr;</a>
+            </div>
+            <h3>Prevents seams, cropping &amp; wrong motion</h3>
+            <p>Pure-JS 7D pixel and header forensics maps Z-depth order, occlusion, baked shadows, pixel art, and light bias locally &mdash; zero Python, zero cloud uploads.</p>
+          </div>
+        </article>
+
+        <!-- 2. Cohesive Multi-Prop Splitter (real Before -> After split visual) -->
+        <article class="bento-card">
+          <div class="bento-visual bento-split-vis" aria-hidden="true">
+            <div class="split-frame">
+              <img src="/demos/astral/raw_1.webp" alt="" width="160" height="284" loading="lazy" />
+              <span class="split-tag">Raw sheet</span>
+            </div>
+            <span class="split-arrow">&rarr;</span>
+            <div class="split-frame is-clean">
+              <img src="/demos/astral/layer_9.webp" alt="" width="160" height="284" loading="lazy" />
+              <span class="split-tag is-ok">Cleaned</span>
+            </div>
+          </div>
+          <div class="bento-body">
+            <div class="feat-head">
+              <span class="feat-file">split-components.mjs</span>
+              <a href="/demos/astral" class="feat-proof-link">Inspect Fig 2 &rarr;</a>
+            </div>
+            <h3>Clears hero-blocking prop sheets</h3>
+            <p>Extracts isolated clusters around <code>--avoid-box</code> bounds and exports exact <code>--report</code> JSON provenance for kept and removed props.</p>
+          </div>
+        </article>
+
+        <!-- 3. Cross-Aspect Framing (visual 9:16 -> 16:9 -> 21:9 safe-envelope frames) -->
+        <article class="bento-card">
+          <div class="bento-visual bento-frame-vis" aria-hidden="true">
+            <div class="ratio-box r-219"><span>21:9</span></div>
+            <div class="ratio-box r-169"><span>16:9</span></div>
+            <div class="ratio-box r-916">
+              <img src="/hero/dome.webp" alt="" width="120" height="150" loading="lazy" />
+              <span>9:16</span>
+            </div>
+          </div>
+          <div class="bento-body">
+            <div class="feat-head">
+              <span class="feat-file">Scene.jsx / liteTemplate.html</span>
+              <a href="/demos/astral" class="feat-proof-link">Inspect Fig 2 &rarr;</a>
+            </div>
+            <h3>Frames cleanly from 9:16 to 21:9</h3>
+            <p>Independent desktop and mobile framing (Cinema Fit, Smart Pan, Wide Stage) with full-bleed protection prevents side seams on portrait art.</p>
+          </div>
+        </article>
+
+        <!-- 4. Dual Output Tracks & Selective Masks (visual Track A vs Track B + Ronin mask preview) -->
+        <article class="bento-card bento-wide">
+          <div class="bento-visual bento-tracks-vis" aria-hidden="true">
+            <div class="track-pill">
+              <span class="track-k">Track A</span>
+              <strong>--mode=lite</strong>
+              <small>Single HTML &middot; Zero React &middot; Offline flag</small>
+            </div>
+            <div class="track-img">
+              <img src="/hero/samurai.webp" alt="" width="180" height="185" loading="lazy" />
+              <span class="track-badge">Wind &middot; Rigid &middot; DoF</span>
+            </div>
+            <div class="track-pill is-pro">
+              <span class="track-k">Track B</span>
+              <strong>--mode=r3f</strong>
+              <small>React Three Fiber &middot; Studio HUD &middot; .webm loop</small>
+            </div>
+          </div>
+          <div class="bento-body">
+            <div class="feat-head">
+              <span class="feat-file">scaffold-scene.mjs</span>
+              <a href="/demos/samurai" class="feat-proof-link">Inspect Fig 1 &rarr;</a>
+            </div>
+            <h3>Dual output tracks &amp; selective masks</h3>
+            <p>Ship one self-contained Three.js HTML file (add <code>--vendor-three</code> for offline) or scaffold a full Vite + R3F Studio with wind, rigid, emitter, and DoF masking.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7b. DEDICATED ZERO-KEY MCP SERVER SETUP GUIDE -->
+  <section class="section-tight" id="mcp">
+    <div class="wrap">
+      <div class="mcp-card" data-reveal="mask">
+        <div class="mcp-top">
+          <div class="mcp-top-copy">
+            <span class="section-kicker">MCP Server Guide</span>
+            <h3>Connect &amp; use the zero-key MCP server in 3 steps.</h3>
+            <p>
+              <code>parallax-mcp</code> runs locally over JSON-RPC 2.0 with zero API keys and zero runtime npm dependencies.
+              Pass <code>--root</code> so it can safely read your layer folder without escaping your workspace.
+            </p>
+          </div>
+          <div class="mcp-tools" aria-label="Exposed MCP tools">
+            <span class="mcp-tool-chip">analyze_layers</span>
+            <span class="mcp-tool-chip">scaffold_parallax_scene</span>
+            <span class="mcp-tool-chip">split_prop_sheet</span>
+            <span class="mcp-tool-chip">check_environment</span>
+          </div>
+        </div>
+
+        <div class="mcp-steps">
+          <!-- Step 1: Configure client -->
+          <div class="mcp-step">
+            <div class="mcp-step-head">
+              <span class="mcp-step-num">1</span>
+              <div>
+                <strong>Add the server to your MCP client</strong>
+                <p>Pick your tool below, replace <code>/path/to/your-project</code> with your artwork folder, and paste the config.</p>
+              </div>
+            </div>
+
+            <div class="mcp-tabs" role="tablist" aria-label="MCP client configuration">
+              <button type="button" role="tab" class="mcp-tab" data-mcp-tab="desktop" aria-selected="true">
+                <span class="mcp-ico" style="--ico-c:#D97757" set:html={MCP_ICONS.claude} />
+                <span>Claude Desktop</span>
+              </button>
+              <button type="button" role="tab" class="mcp-tab" data-mcp-tab="cursor" aria-selected="false">
+                <span class="mcp-ico" style="--ico-c:#141a22" set:html={MCP_ICONS.cursor} />
+                <span>Cursor / VS Code</span>
+              </button>
+              <button type="button" role="tab" class="mcp-tab" data-mcp-tab="cli" aria-selected="false">
+                <span class="mcp-ico-pair">
+                  <span class="mcp-ico" style="--ico-c:#D97757" set:html={MCP_ICONS.claude} />
+                  <span class="mcp-ico" style="--ico-c:#10A37F" set:html={MCP_ICONS.openai} />
+                </span>
+                <span>Claude Code / Codex</span>
+              </button>
+              <button type="button" role="tab" class="mcp-tab" data-mcp-tab="http" aria-selected="false">
+                <span class="mcp-ico" style="--ico-c:#10A37F" set:html={MCP_ICONS.openai} />
+                <span>HTTP / ChatGPT Apps</span>
+              </button>
+            </div>
+
+            <div class="mcp-panel" role="tabpanel" data-mcp-panel="desktop">
+              <p class="mcp-file-hint">File: <code>claude_desktop_config.json</code> (macOS: <code>~/Library/Application Support/Claude/</code> &middot; Windows: <code>%APPDATA%\Claude\</code>)</p>
+              <div class="mcp-code-wrap">
+                <pre><code>{`{
+  "mcpServers": {
+    "interactive-2-5d-parallax": {
+      "command": "npx",
+      "args": ["-y", "-p", "interactive-2-5d-parallax@latest", "parallax-mcp", "--root", "/path/to/your-project"]
+    }
+  }
+}`}</code></pre>
+                <button type="button" class="copy-btn mcp-copy" data-copy={`{\n  "mcpServers": {\n    "interactive-2-5d-parallax": {\n      "command": "npx",\n      "args": ["-y", "-p", "interactive-2-5d-parallax@latest", "parallax-mcp", "--root", "/path/to/your-project"]\n    }\n  }\n}`}>Copy</button>
+              </div>
+            </div>
+
+            <div class="mcp-panel" role="tabpanel" data-mcp-panel="cursor" hidden>
+              <p class="mcp-file-hint">File: <code>.cursor/mcp.json</code> (or <code>.vscode/mcp.json</code> in your project root)</p>
+              <div class="mcp-code-wrap">
+                <pre><code>{`{
+  "mcpServers": {
+    "interactive-2-5d-parallax": {
+      "command": "npx",
+      "args": ["-y", "-p", "interactive-2-5d-parallax@latest", "parallax-mcp", "--root", "."]
+    }
+  }
+}`}</code></pre>
+                <button type="button" class="copy-btn mcp-copy" data-copy={`{\n  "mcpServers": {\n    "interactive-2-5d-parallax": {\n      "command": "npx",\n      "args": ["-y", "-p", "interactive-2-5d-parallax@latest", "parallax-mcp", "--root", "."]\n    }\n  }\n}`}>Copy</button>
+              </div>
+            </div>
+
+            <div class="mcp-panel" role="tabpanel" data-mcp-panel="cli" hidden>
+              <p class="mcp-file-hint">Run in your project folder &mdash; or use the shipped <code>.mcp.json</code> after installing the plugin.</p>
+              <div class="mcp-code-wrap">
+                <pre><code>{`# Claude Code CLI
+claude mcp add interactive-2-5d-parallax -- npx -y -p interactive-2-5d-parallax@latest parallax-mcp --root .
+
+# OpenAI Codex CLI
+codex mcp add interactive-2-5d-parallax -- npx -y -p interactive-2-5d-parallax@latest parallax-mcp --root .`}</code></pre>
+                <button type="button" class="copy-btn mcp-copy" data-copy={`claude mcp add interactive-2-5d-parallax -- npx -y -p interactive-2-5d-parallax@latest parallax-mcp --root .`}>Copy</button>
+              </div>
+            </div>
+
+            <div class="mcp-panel" role="tabpanel" data-mcp-panel="http" hidden>
+              <p class="mcp-file-hint">Starts a Bearer-authenticated Streamable HTTP endpoint at <code>POST http://127.0.0.1:8787/mcp</code>. Set <code>PARALLAX_ALLOWED_ORIGINS</code> if tunneling.</p>
+              <div class="mcp-code-wrap">
+                <pre><code>{`# macOS / Linux
+PARALLAX_MCP_TOKEN="your-secret-token" npx -y -p interactive-2-5d-parallax@latest parallax-mcp --http --port 8787 --root .
+
+# Windows PowerShell
+$env:PARALLAX_MCP_TOKEN="your-secret-token"; npx -y -p interactive-2-5d-parallax@latest parallax-mcp --http --port 8787 --root .`}</code></pre>
+                <button type="button" class="copy-btn mcp-copy" data-copy={`$env:PARALLAX_MCP_TOKEN="your-secret-token"; npx -y -p interactive-2-5d-parallax@latest parallax-mcp --http --port 8787 --root .`}>Copy</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2 & 3 side by side -->
+          <div class="mcp-bottom-grid">
+            <div class="mcp-step">
+              <div class="mcp-step-head">
+                <span class="mcp-step-num">2</span>
+                <div>
+                  <strong>Restart &amp; verify it responds</strong>
+                  <p><code>stdio</code> prints nothing until it gets JSON-RPC on <code>stdin</code> &mdash; that means it&apos;s ready, not stuck.</p>
+                </div>
+              </div>
+              <CopyCommand command={`'{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | npx -y -p interactive-2-5d-parallax@latest parallax-mcp`} />
+              <p class="mcp-verify-hint">You should get JSON back listing all 4 tools. In Claude Desktop/Cursor, restart the app so it loads the new config.</p>
+            </div>
+
+            <div class="mcp-step">
+              <div class="mcp-step-head">
+                <span class="mcp-step-num">3</span>
+                <div>
+                  <strong>Call the tools from chat</strong>
+                  <p>Ask your AI client in plain language &mdash; it invokes the MCP tools automatically:</p>
+                </div>
+              </div>
+              <ul class="mcp-prompts">
+                <li>&ldquo;Run <code>check_environment</code> to verify the parallax MCP server.&rdquo;</li>
+                <li>&ldquo;Call <code>analyze_layers</code> on <code>./layers</code> and summarize depth &amp; shadows.&rdquo;</li>
+                <li>&ldquo;Use <code>split_prop_sheet</code> to inspect <code>./layers/props.png</code>.&rdquo;</li>
+                <li>&ldquo;Call <code>scaffold_parallax_scene</code> with <code>mode: &quot;lite&quot;</code> on <code>./layers</code>.&rdquo;</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="mcp-note">
+          <span>Also exposes 3 MCP prompts: <code>parallax-plan</code>, <code>parallax-studio</code>, and <code>parallax-build</code>.</span>
+          <a href="/docs#mcp-guide" class="mcp-docs-link">Full MCP Reference in Docs &rarr;</a>
         </div>
       </div>
     </div>
   </section>
+
+  <script is:inline>
+    (() => {
+      const tabs = document.querySelectorAll('[data-mcp-tab]');
+      const panels = document.querySelectorAll('[data-mcp-panel]');
+      tabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.mcpTab;
+          tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.mcpTab === id)));
+          panels.forEach((p) => { p.hidden = p.dataset.mcpPanel !== id; });
+        });
+      });
+    })();
+  </script>
 
   <!-- 8. LOCAL CLI WORKFLOW (FULL UNCLIPPED WRAPPED COMMANDS) -->
   <section class="section-tight" id="quickstart">

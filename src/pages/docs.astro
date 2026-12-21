@@ -5,7 +5,7 @@ import { SITE } from '../data/site';
 ---
 
 <BaseLayout
-  title="Documentation - interactive-2-5d-parallax v4.5.0"
+  title={`Documentation - interactive-2-5d-parallax v${SITE.version}`}
   description="Installation, CLI scripts, --avoid-box and --report prop splitting, Track A vs Track B dependencies, MCP server setup, and sandbox notes."
   canonicalPath="/docs"
   breadcrumb={[
@@ -53,6 +53,31 @@ import { SITE } from '../data/site';
         <p style="margin-top:10px">
           Each cluster records <code>id</code>, <code>status</code> (<code>kept</code> or <code>removed</code>), <code>areaPx</code>, <code>center</code>, <code>sourceBox</code>, <code>destBox</code>, <code>dx</code>, <code>dy</code>, and <code>scale</code>.
         </p>
+      </div>
+
+      <div class="prose-card" id="mcp-guide">
+        <h2>MCP Server Setup Guide (Zero-Key)</h2>
+        <p>
+          The built-in <code>parallax-mcp</code> server runs locally over <strong>stdio</strong> (default) or <strong>Streamable HTTP</strong> (<code>--http</code>) with zero API keys and zero runtime npm dependencies.
+        </p>
+        <ol>
+          <li><strong>Set a workspace root (<code>--root</code>):</strong> All file access is strictly sandboxed inside the workspace directory (or <code>PARALLAX_WORKSPACE_ROOT</code>). Pass <code>--root /path/to/your-project</code> so Claude Desktop or Cursor can read your <code>./layers</code> folder.</li>
+          <li><strong>Verify the stdio server responds:</strong> Because <code>stdio</code> servers wait silently for JSON-RPC on <code>stdin</code>, running <code>parallax-mcp</code> alone looks blank. Test it with a one-liner:</li>
+        </ol>
+        <CopyCommand command={`'{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | npx -y -p interactive-2-5d-parallax@latest parallax-mcp`} />
+        <p style="margin-top:12px"><strong>3. HTTP mode (ChatGPT Apps SDK / remote connectors):</strong></p>
+        <CopyCommand command="PARALLAX_MCP_TOKEN=<secret> npx -y -p interactive-2-5d-parallax@latest parallax-mcp --http --port 8787 --root ." />
+        <p style="margin-top:10px;font-size:13px;color:var(--mu)">
+          Health check: <code>GET http://127.0.0.1:8787/health</code> &middot; RPC endpoint: <code>POST http://127.0.0.1:8787/mcp</code> with <code>Authorization: Bearer &lt;secret&gt;</code>. Set <code>PARALLAX_ALLOWED_ORIGINS</code> for ngrok or Cloudflare Tunnel origins.
+        </p>
+        <p style="margin-top:12px"><strong>Exposed MCP Tools:</strong></p>
+        <ul>
+          <li><code>check_environment</code> &mdash; Inspects Node.js/Bun version and validates skill scripts &amp; templates.</li>
+          <li><code>analyze_layers</code> &mdash; Runs 7D boundary, occlusion, aspect-ratio, baked-shadow, and speck forensics on <code>assetsDir</code>.</li>
+          <li><code>split_prop_sheet</code> &mdash; Actions: <code>inspect</code>, <code>clean-specks</code>, <code>split-layers</code>, or <code>repack-peripheral</code>.</li>
+          <li><code>scaffold_parallax_scene</code> &mdash; Generates Track A (<code>lite</code>) or Track B (<code>r3f</code>) scene output from <code>assetsDir</code>.</li>
+        </ul>
+        <p style="margin-top:10px"><strong>Exposed MCP Prompts:</strong> <code>parallax-plan</code>, <code>parallax-studio</code>, and <code>parallax-build</code>.</p>
       </div>
 
       <div class="prose-card">

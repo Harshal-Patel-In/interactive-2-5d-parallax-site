@@ -34,11 +34,9 @@ const NPM_SVG = readBrandSvg('npm.svg');
       data-entry="1"
       aria-label="Inspect Astral Observatory Dome layer"
     >
-      <span class="piece-entry entry-tilt-l">
+      <span class="piece-entry entry-lcp">
         <span class="piece-float">
-          <span class="piece-crop crop-dome">
-            <img src="/demos/astral/layer_2.webp" alt="Shattered bronze and cyan observatory dome cutout" width="540" height="960" loading="eager" decoding="async" draggable="false" />
-          </span>
+          <img class="hero-img" src="/hero/dome.webp" alt="Shattered bronze and cyan observatory dome cutout" width="320" height="401" loading="eager" fetchpriority="high" decoding="sync" draggable="false" />
         </span>
       </span>
       <span class="piece-cap">01 &middot; Observatory Dome</span>
@@ -55,9 +53,7 @@ const NPM_SVG = readBrandSvg('npm.svg');
     >
       <span class="piece-entry entry-tilt-r">
         <span class="piece-float">
-          <span class="piece-crop crop-stairs">
-            <img src="/demos/astral/layer_6.webp" alt="Levitating carved stone spiral staircase cutout" width="540" height="960" loading="eager" decoding="async" draggable="false" />
-          </span>
+          <img class="hero-img" src="/hero/stairs.webp" alt="Levitating carved stone spiral staircase cutout" width="320" height="362" loading="eager" decoding="async" draggable="false" />
         </span>
       </span>
       <span class="piece-cap">02 &middot; Spiral Stair</span>
@@ -70,7 +66,7 @@ const NPM_SVG = readBrandSvg('npm.svg');
       <h1 class="ahero-title">
         <span class="title-line title-line-1">
           <span class="title-ink">
-            Turn <span class="word-anchor">layered<!-- Cracked cyan pillar ABOVE middle of "layered" (z-index: 4 > title-ink z-index: 2) --><span class="title-chip chip-pillar hero-piece" data-depth="24" data-tilt="4" data-phase="1.7" aria-hidden="true"><span class="piece-entry entry-tilt-r chip-e1"><span class="piece-crop crop-pillar"><img src="/demos/astral/layer_5.webp" alt="" width="540" height="960" loading="eager" decoding="async" draggable="false" /></span></span></span></span> art into a
+            Turn <span class="word-anchor">layered<!-- Cracked cyan pillar ABOVE middle of "layered" (z-index: 4 > title-ink z-index: 2) --><span class="title-chip chip-pillar hero-piece" data-depth="24" data-tilt="4" data-phase="1.7" aria-hidden="true"><span class="piece-entry entry-tilt-r chip-e1"><img class="hero-img" src="/hero/pillar.webp" alt="" width="80" height="239" loading="eager" decoding="async" draggable="false" /></span></span></span> art into a
           </span>
         </span>
         <span class="title-line title-line-2">
@@ -80,9 +76,7 @@ const NPM_SVG = readBrandSvg('npm.svg');
             <!-- Round brass lens BEHIND end of "world." overlapping ~1/3 (z-index: 1 < title-ink z-index: 2) -->
             <span class="title-chip chip-lens hero-piece" data-depth="18" data-tilt="-3.5" data-phase="3.2" aria-hidden="true">
               <span class="piece-entry entry-tilt-l chip-e2">
-                <span class="piece-crop crop-lens">
-                  <img src="/demos/astral/layer_7.webp" alt="" width="540" height="960" loading="eager" decoding="async" draggable="false" />
-                </span>
+                <img class="hero-img" src="/hero/lens.webp" alt="" width="160" height="202" loading="eager" decoding="async" draggable="false" />
               </span>
             </span>
           </span>
@@ -95,13 +89,11 @@ const NPM_SVG = readBrandSvg('npm.svg');
     </p>
 
     <div class="ahero-ctas hero-enter-cta">
-      <!-- npm Downloads Live Counter Button with EU flag (anime/layer_3.webp) tucked behind & tilted -37deg -->
+      <!-- npm Downloads Live Counter Button with EU flag (hero/euflag.webp) tucked behind & tilted -37deg -->
       <div class="npm-cta-wrap">
         <span class="eu-flag-wrap hero-piece" data-depth="18" data-tilt="4.5" data-phase="4.2" aria-hidden="true">
           <span class="piece-entry entry-flag">
-            <span class="piece-crop crop-euflag">
-              <img src="/demos/anime/layer_3.webp" alt="" width="960" height="960" loading="eager" decoding="async" draggable="false" />
-            </span>
+            <img class="hero-img" src="/hero/euflag.webp" alt="" width="85" height="144" loading="eager" decoding="async" draggable="false" />
           </span>
         </span>
         <button
@@ -164,9 +156,7 @@ const NPM_SVG = readBrandSvg('npm.svg');
     >
       <span class="piece-entry entry-tilt-l2">
         <span class="piece-float">
-          <span class="piece-crop crop-samurai">
-            <img src="/demos/samurai/layer_4.webp" alt="Ink samurai standing on a cliff with crimson scarf" width="1280" height="720" loading="eager" decoding="async" draggable="false" />
-          </span>
+          <img class="hero-img" src="/hero/samurai.webp" alt="Ink samurai standing on a cliff with crimson scarf" width="420" height="431" loading="eager" decoding="async" draggable="false" />
         </span>
       </span>
       <span class="piece-cap">03 &middot; Ronin Plate</span>
@@ -184,9 +174,7 @@ const NPM_SVG = readBrandSvg('npm.svg');
     >
       <span class="piece-entry entry-tilt-r2">
         <span class="piece-float">
-          <span class="piece-crop crop-figure">
-            <img src="/demos/anime/layer_4.webp" alt="Seated figure in black streetwear with natural ground shadow" width="960" height="960" loading="eager" decoding="async" draggable="false" />
-          </span>
+          <img class="hero-img" src="/hero/figure.webp" alt="Seated figure in black streetwear with natural ground shadow" width="380" height="359" loading="eager" decoding="async" draggable="false" />
         </span>
       </span>
       <span class="piece-cap">04 &middot; Subject Cutout</span>
@@ -292,20 +280,34 @@ const NPM_SVG = readBrandSvg('npm.svg');
     100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
   }
 
+  /* Instant-paint LCP settle (starts visible so Lighthouse paints LCP fast!) */
+  @keyframes enterLcp {
+    0% { transform: scale(0.88) rotate(-6deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .entry-lcp { animation: enterLcp 0.65s var(--ease-pop) both; }
   .piece-entry { display: block; transform-origin: center center; }
   .entry-tilt-l { animation: enterTiltLeft 0.9s var(--ease-pop) both; }
   .entry-tilt-r { animation: enterTiltRight 0.9s var(--ease-pop) both; }
   .entry-tilt-l2 { animation: enterTiltLeftSoft 0.92s var(--ease-pop) both; }
   .entry-tilt-r2 { animation: enterTiltRightSoft 0.92s var(--ease-pop) both; }
-  .entry-flag { transform-origin: 50% 80%; animation: enterFlag 0.85s var(--ease-pop) 300ms both; }
+  .entry-flag { transform-origin: 50% 80%; animation: enterFlag 0.85s var(--ease-pop) 260ms both; }
 
-  [data-entry='1'] .piece-entry { animation-delay: 60ms; }
-  [data-entry='2'] .piece-entry { animation-delay: 140ms; }
-  [data-entry='3'] .piece-entry { animation-delay: 220ms; }
-  [data-entry='4'] .piece-entry { animation-delay: 300ms; }
-  .chip-e1 { animation-delay: 220ms; }
-  .chip-e2 { animation-delay: 300ms; }
+  [data-entry='2'] .piece-entry { animation-delay: 80ms; }
+  [data-entry='3'] .piece-entry { animation-delay: 140ms; }
+  [data-entry='4'] .piece-entry { animation-delay: 200ms; }
+  .chip-e1 { animation-delay: 140ms; }
+  .chip-e2 { animation-delay: 200ms; }
 
+  /* Calm, unmistakable headline arrival (keeps opacity: 1 at frame 0 so Mobile LCP stays instant!) */
+  @keyframes titleLineEnter1 {
+    0% { transform: translate3d(0, 26px, 0) scale(0.96); }
+    100% { transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes titleLineEnter2 {
+    0% { transform: translate3d(0, 34px, 0) scale(0.95); }
+    100% { transform: translate3d(0, 0, 0) scale(1); }
+  }
   .ahero-title {
     margin: 0;
     font-size: clamp(2.3rem, 4.9vw, 4.35rem);
@@ -313,10 +315,10 @@ const NPM_SVG = readBrandSvg('npm.svg');
     line-height: 1.07;
     letter-spacing: -0.04em;
     color: #141a22;
-    animation: copyRiseIn 0.72s var(--ease-pop) 40ms both;
   }
-  .title-line { display: block; }
-  .title-line-2 { color: #263341; }
+  .title-line { display: block; will-change: transform; }
+  .title-line-1 { animation: titleLineEnter1 0.72s var(--ease-pop) both; }
+  .title-line-2 { color: #263341; animation: titleLineEnter2 0.82s var(--ease-pop) 80ms both; }
   .title-ink { position: relative; z-index: 2; }
   .word-anchor { position: relative; display: inline-block; }
 
@@ -351,12 +353,10 @@ const NPM_SVG = readBrandSvg('npm.svg');
   .hero-piece:focus-visible .piece-float { transform: translate3d(0, -10px, 0) scale(1.045); }
   .hero-piece:active .piece-float { transform: translate3d(0, -3px, 0) scale(1.015); }
 
-  .piece-crop { position: relative; display: block; overflow: hidden; pointer-events: none; }
-  .piece-crop img {
-    position: absolute;
-    max-width: none;
-    height: auto;
+  .hero-img {
     display: block;
+    width: 100%;
+    height: auto;
     pointer-events: none;
     user-select: none;
     -webkit-user-drag: none;
@@ -375,8 +375,6 @@ const NPM_SVG = readBrandSvg('npm.svg');
     margin-top: calc(clamp(24px, 2.3vw, 34px) * -1.48);
     filter: drop-shadow(0 12px 18px rgba(14, 78, 108, 0.34));
   }
-  .crop-pillar { aspect-ratio: 302 / 902; }
-  .crop-pillar img { width: 178.6%; left: -39.3%; top: -2.1%; }
 
   /* REQUESTED 2: Round brass lens at END of "world.", overlapping ~1/3 BEHIND the text (z:1 < title-ink z:2) */
   .word-world { padding-right: 2px; }
@@ -388,8 +386,6 @@ const NPM_SVG = readBrandSvg('npm.svg');
     margin-top: calc(clamp(58px, 5.2vw, 82px) * -0.62);
     filter: drop-shadow(0 12px 18px rgba(24, 52, 68, 0.22));
   }
-  .crop-lens { aspect-ratio: 486 / 614; }
-  .crop-lens img { width: 111.1%; left: -5.5%; top: -26.6%; }
 
   /* Subtle museum-grade plate caption revealed on hover */
   .piece-cap {
@@ -416,29 +412,23 @@ const NPM_SVG = readBrandSvg('npm.svg');
   .hero-piece:hover .piece-cap,
   .hero-piece:focus-visible .piece-cap { opacity: 1; transform: translate3d(0, 0, 0); }
 
-  /* 4 Large Outer Corner Cutouts */
+  /* 4 Large Outer Corner Cutouts (right-sized 1:1 WebP images) */
   .piece-dome { top: clamp(86px, 12vh, 134px); left: clamp(22px, 5vw, 110px); width: clamp(148px, 15.5vw, 252px); opacity: 0.94; }
-  .crop-dome { aspect-ratio: 464 / 590; filter: drop-shadow(0 24px 26px rgba(24, 52, 68, 0.15)); }
-  .crop-dome img { width: 116.3%; left: -8.1%; top: -19.4%; }
+  .piece-dome .piece-float { filter: drop-shadow(0 24px 26px rgba(24, 52, 68, 0.15)); }
   .piece-dome:hover .piece-float { filter: drop-shadow(0 34px 36px rgba(24, 52, 68, 0.22)); }
   .piece-dome .piece-cap { left: 6px; bottom: -14px; }
 
   .piece-stairs { top: clamp(92px, 13vh, 142px); right: clamp(20px, 4.8vw, 102px); width: clamp(160px, 16.5vw, 272px); opacity: 0.94; }
-  .crop-stairs { aspect-ratio: 464 / 557; clip-path: polygon(0 0, 100% 0, 100% 87%, 86% 87%, 86% 100%, 0 100%); }
-  .crop-stairs img { width: 116.3%; left: -8.1%; top: -69.0%; }
   .piece-stairs .piece-float { filter: drop-shadow(0 22px 24px rgba(22, 32, 46, 0.14)); }
   .piece-stairs:hover .piece-float { filter: drop-shadow(0 32px 34px rgba(22, 32, 46, 0.2)); }
   .piece-stairs .piece-cap { right: 6px; bottom: -14px; }
 
   .piece-samurai { bottom: clamp(-14px, -0.8vh, 0px); left: clamp(8px, 3.2vw, 76px); width: clamp(232px, 22.5vw, 372px); }
-  .crop-samurai { aspect-ratio: 665 / 670; filter: drop-shadow(0 22px 26px rgba(15, 23, 42, 0.14)); }
-  .crop-samurai img { width: 192.3%; left: 0%; top: -7.5%; }
+  .piece-samurai .piece-float { filter: drop-shadow(0 22px 26px rgba(15, 23, 42, 0.14)); }
   .piece-samurai:hover .piece-float { filter: drop-shadow(0 30px 36px rgba(15, 23, 42, 0.2)); }
   .piece-samurai .piece-cap { left: 22px; top: -6px; }
 
   .piece-figure { bottom: clamp(4px, 1.4vh, 22px); right: clamp(12px, 3.6vw, 84px); width: clamp(208px, 20vw, 330px); }
-  .crop-figure { aspect-ratio: 518 / 490; }
-  .crop-figure img { width: 185.2%; left: -37.0%; top: -86.3%; }
   .piece-figure .piece-cap { right: 12px; top: -10px; }
 
   /* Middle plane copy stack */
@@ -446,7 +436,7 @@ const NPM_SVG = readBrandSvg('npm.svg');
   .ahero-sub { margin: 0 auto 34px; max-width: 540px; font-size: clamp(0.98rem, 1.25vw, 1.12rem); font-weight: 500; line-height: 1.58; color: #485665; }
   .ahero-ctas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-bottom: 20px; }
 
-  /* EU Flag (anime/layer_3.webp) tucked behind & slightly above npm button, tilted -37deg left, ~2/3 blue flag visible */
+  /* EU Flag (hero/euflag.webp) tucked behind & slightly above npm button, tilted -37deg left, ~2/3 blue flag visible */
   .npm-cta-wrap {
     position: relative;
     display: inline-flex;
@@ -461,8 +451,6 @@ const NPM_SVG = readBrandSvg('npm.svg');
     pointer-events: none;
     filter: drop-shadow(0 8px 14px rgba(15, 38, 72, 0.28));
   }
-  .crop-euflag { aspect-ratio: 86 / 145; }
-  .crop-euflag img { width: 1116%; left: -445%; top: -292%; }
 
   .abtn {
     position: relative;
@@ -607,7 +595,7 @@ const NPM_SVG = readBrandSvg('npm.svg');
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero-piece, .piece-float, .piece-entry, .ahero-title, .hero-enter-copy, .hero-enter-cta, .hero-enter-bar, .ahero-grid-glow {
+    .hero-piece, .piece-float, .piece-entry, .ahero-title, .title-line, .hero-enter-copy, .hero-enter-cta, .hero-enter-bar, .ahero-grid-glow {
       animation: none !important;
       transition: none !important;
       transform: none !important;

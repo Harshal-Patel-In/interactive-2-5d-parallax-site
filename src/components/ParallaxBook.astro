@@ -1839,7 +1839,7 @@ function tick(now){
     R.dofAxis.setAttribute("x2",fb[0]);R.dofAxis.setAttribute("y2",fb[1]);
     const fm=P(-M-4,fy);
     R.dofMarker.setAttribute("points",pts([[fm[0]+6,fm[1]],[fm[0]-2,fm[1]-4.5],[fm[0]-2,fm[1]+4.5]]));
-    R.dofLabel.setAttribute("x",fm[0]-36);R.dofLabel.setAttribute("y",fm[1]+3.5);
+    R.dofLabel.setAttribute("x",fm[0]-72);R.dofLabel.setAttribute("y",fm[1]-8);
     R.dofLabel.textContent="DoF "+focalZ.toFixed(0);
     const r0=P(-M+16,ya),r1=P(Wp+M-16,ya);
     R.rail.setAttribute("x1",r0[0]);R.rail.setAttribute("y1",r0[1]);

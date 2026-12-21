@@ -5,6 +5,9 @@ import '../styles/fonts';
 import '../styles/global.css';
 import SeoSchema from '../components/SeoSchema.astro';
 import { SITE } from '../data/site';
+import manrope500 from '@fontsource/manrope/files/manrope-latin-500-normal.woff2?url';
+import manrope700 from '@fontsource/manrope/files/manrope-latin-700-normal.woff2?url';
+import manrope800 from '@fontsource/manrope/files/manrope-latin-800-normal.woff2?url';
 
 const brandDir = path.join(process.cwd(), 'public', 'brands');
 function brandSvg(file: string): string {
@@ -56,6 +59,10 @@ const pathname = Astro.url.pathname;
     <link rel="canonical" href={canonicalUrl} />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs summary" />
     <link rel="alternate" type="text/plain" href="/llms-full.txt" title="LLMs full reference" />
+    <link rel="preload" as="font" type="font/woff2" href={manrope800} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={manrope700} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={manrope500} crossorigin />
+    {heroOverlayHeader && <link rel="preload" as="image" type="image/webp" href="/hero/dome.webp" fetchpriority="high" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <meta property="og:type" content="website" />
@@ -88,6 +95,23 @@ const pathname = Astro.url.pathname;
     </header>
 
     <main class={heroOverlayHeader ? '' : 'page-offset'}>
+      {!heroOverlayHeader && (
+        <div class="subpage-back-bar">
+          <div class="wrap">
+            <a
+              href={pathname.startsWith('/demos/') ? '/#demos' : '/'}
+              class="back-pill"
+              data-back-btn
+              aria-label="Go back"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+              <span>Back</span>
+            </a>
+          </div>
+        </div>
+      )}
       <slot />
     </main>
 
@@ -118,7 +142,7 @@ const pathname = Astro.url.pathname;
                 npm
               </a>
               <a href={SITE.links.skillsSh} target="_blank" rel="noopener noreferrer">
-                <img src="/brands/skillssh.ico" alt="" width="14" height="14" loading="eager" style="border-radius:3px;display:block;flex-shrink:0" />
+                <img src="/brands/skillssh.png" alt="" width="14" height="14" loading="eager" style="border-radius:3px;display:block;flex-shrink:0" />
                 skills.sh
               </a>
               <a href={SITE.links.context7} target="_blank" rel="noopener noreferrer">
@@ -219,5 +243,19 @@ const pathname = Astro.url.pathname;
         syncInitial();
       })();
     </script>
+    {!heroOverlayHeader && (
+      <script is:inline>
+        (() => {
+          const btn = document.querySelector('[data-back-btn]');
+          if (!btn) return;
+          btn.addEventListener('click', (e) => {
+            if (window.history.length > 1 && document.referrer && document.referrer.startsWith(window.location.origin)) {
+              e.preventDefault();
+              window.history.back();
+            }
+          });
+        })();
+      </script>
+    )}
   </body>
 </html>
