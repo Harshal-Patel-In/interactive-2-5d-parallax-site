@@ -1,6 +1,6 @@
 export const SITE = {
   name: 'interactive-2-5d-parallax',
-  version: '4.5.1',
+  version: '4.5.2',
   badge: 'Skill Showdown',
   author: 'Harshal-Patel-In',
   title: 'interactive-2-5d-parallax - Turn Layered Art into an Interactive 2.5D WebGL Hero',

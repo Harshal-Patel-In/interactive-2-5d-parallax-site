@@ -45,6 +45,17 @@ const graph: Record<string, unknown>[] = [
     author: { '@id': `${SITE.url}/#author` },
   },
   {
+    '@type': 'VideoObject',
+    name: `${SITE.name} v${SITE.version} — Launch Film`,
+    description: '60-second showcase of interactive-2-5d-parallax: 7D layer forensics, prop splitting, Cinema Fit / Smart Pan / Wide Stage framing, dual Lite HTML & R3F outputs, zero-key MCP server, and 10-platform availability.',
+    thumbnailUrl: [`${SITE.url}/video/launch-poster.webp`],
+    uploadDate: '2026-12-23T00:00:00Z',
+    duration: 'PT1M',
+    contentUrl: `${SITE.url}/video/launch-1080.mp4`,
+    embedUrl: SITE.url,
+    publisher: { '@id': `${SITE.url}/#author` },
+  },
+  {
     '@type': 'Person',
     '@id': `${SITE.url}/#author`,
     name: 'Harshal Patel',

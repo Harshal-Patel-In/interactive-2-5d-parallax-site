@@ -1,0 +1,1272 @@
+---
+/**
+ * HeroShowreel.astro
+ * - Site-wide official MIT ful1e5/apple_cursor macOS arrow (left_ptr.svg) and
+ *   pointing hand (hand2.svg) on every page & section (auto-restores native I-beam
+ *   inside editable inputs/code blocks so selecting & copying text stays effortless).
+ * - On the homepage hero canvas ONLY (`enableReel`): adds the orbiting
+ *   HOLD TO VIEW • / HOLD TO RESUME • lens cursor + seamless single-<video>
+ *   hold-to-peek (follows cursor, never auto-locks), resume-from-savedTime,
+ *   and F / quick-click locked player with custom controls & visible cursor
+ *   inside native Fullscreen (cursor reparents into the fullscreen shell!).
+ */
+interface Props {
+  enableReel?: boolean;
+}
+const { enableReel = false } = Astro.props;
+---
+
+{enableReel && (
+  <>
+    <!-- Mobile / Touch Trigger (matching refined optical cinema lens) -->
+    <button
+      type="button"
+      class="mobile-film-btn"
+      id="mobile-film-btn"
+      aria-label="Watch 60-second launch film"
+    >
+      <span class="mf-bg" aria-hidden="true"></span>
+      <svg class="mf-ring" viewBox="0 0 88 88" shape-rendering="geometricPrecision" aria-hidden="true">
+        <defs>
+          <path id="mf-text-path" d="M 44,44 m -31,0 a 31,31 0 1,1 62,0 a 31,31 0 1,1 -62,0" />
+        </defs>
+        <circle cx="44" cy="44" r="40" class="mf-track" />
+        <text class="mf-text">
+          <textPath href="#mf-text-path" startOffset="0%" textLength="191" lengthAdjust="spacing">WATCH FILM <tspan class="hc-dot">•</tspan> WATCH FILM <tspan class="hc-dot">•</tspan></textPath>
+        </text>
+      </svg>
+      <span class="mf-core" aria-hidden="true">
+        <svg width="11" height="12" viewBox="0 0 14 16" fill="currentColor">
+          <path d="M2.2 1.8C2.2 1.15 2.9 0.75 3.46 1.09L12.7 6.8C13.24 7.13 13.24 7.91 12.7 8.24L3.46 13.95C2.9 14.29 2.2 13.89 2.2 13.24V1.8Z" />
+        </svg>
+      </span>
+    </button>
+
+    <!-- Unified Showreel Overlay (single <video> for zero-gap peek -> locked -> fullscreen) -->
+    <div id="showreel-backdrop" class="sr-backdrop" aria-hidden="true"></div>
+
+    <div
+      id="showreel-shell"
+      class="sr-shell"
+      role="dialog"
+      aria-modal="true"
+      aria-label="interactive-2-5d-parallax launch film"
+      data-mode="idle"
+      hidden
+    >
+      <video
+        id="showreel-video"
+        class="sr-video"
+        preload="none"
+        poster="/video/launch-poster.webp"
+        playsinline
+      ></video>
+
+      <!-- Floating peek hint bar (stays attached to cursor until released or F pressed) -->
+      <div class="sr-peek-hud" id="sr-peek-hud" aria-hidden="true">
+        <span class="sr-peek-dot"></span>
+        <span id="sr-peek-txt"><strong>F</strong> Fullscreen &middot; Release to pause &amp; save</span>
+      </div>
+
+      <!-- Close button (LOCKED / FULLSCREEN) -->
+      <button type="button" class="sr-close" id="sr-close-btn" aria-label="Close launch film">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+
+      <!-- Custom Architectural Video Controls Bar (LOCKED / FULLSCREEN) -->
+      <div class="sr-controls" id="sr-controls">
+        <div class="sr-scrub-wrap" id="sr-scrub-wrap" role="slider" tabindex="0" aria-label="Video timeline" aria-valuemin="0" aria-valuemax="59" aria-valuenow="0">
+          <div class="sr-scrub-tip" id="sr-scrub-tip">0:00</div>
+          <div class="sr-scrub-track">
+            <div class="sr-scrub-buf" id="sr-scrub-buf"></div>
+            <div class="sr-scrub-fill" id="sr-scrub-fill"></div>
+          </div>
+          <div class="sr-scrub-thumb" id="sr-scrub-thumb"></div>
+        </div>
+
+        <div class="sr-ctrl-row">
+          <div class="sr-ctrl-left">
+            <button type="button" class="sr-btn" id="sr-play-btn" aria-label="Pause video">
+              <svg class="ico-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="4" width="4.5" height="16" rx="1.2" />
+                <rect x="13.5" y="4" width="4.5" height="16" rx="1.2" />
+              </svg>
+              <svg class="ico-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" hidden>
+                <path d="M6.5 4.2L20 12L6.5 19.8V4.2Z" />
+              </svg>
+            </button>
+
+            <span class="sr-time" id="sr-time">0:00 / 0:59</span>
+
+            <div class="sr-vol-group">
+              <button type="button" class="sr-btn" id="sr-mute-btn" aria-label="Mute audio">
+                <svg class="ico-vol" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <svg class="ico-muted" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+                  <line x1="23" y1="9" x2="17" y2="15" />
+                  <line x1="17" y1="9" x2="23" y2="15" />
+                </svg>
+              </button>
+              <input type="range" class="sr-vol-slider" id="sr-vol-slider" min="0" max="1" step="0.05" value="1" aria-label="Volume" />
+            </div>
+          </div>
+
+          <div class="sr-ctrl-right">
+            <button type="button" class="sr-chip" id="sr-speed-btn" aria-label="Playback speed">1x</button>
+            <button type="button" class="sr-btn" id="sr-fs-btn" aria-label="Enter fullscreen">
+              <svg class="ico-fs-in" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9" />
+                <polyline points="9 21 3 21 3 15" />
+                <line x1="21" y1="3" x2="14" y2="10" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+              <svg class="ico-fs-out" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" hidden>
+                <polyline points="4 14 10 14 10 20" />
+                <polyline points="20 10 14 10 14 4" />
+                <line x1="14" y1="10" x2="21" y2="3" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </>
+)}
+
+<!-- Split Dual-Layer Custom Cursor System:
+     1) #hc-reel-root trails smoothly (lerp 0.16) exclusively inside #ahero open canvas
+     2) #hc-ptr-root tracks pointer EXACTLY (0 lag) across the entire site & fullscreen video! -->
+{enableReel && (
+  <div id="hc-reel-root" class="hc-reel-root" data-show="0" aria-hidden="true">
+    <div class="hc-reel">
+      <span class="hc-reel-bg" aria-hidden="true"></span>
+      <svg class="hc-reel-ring" viewBox="0 0 104 104" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">
+        <defs>
+          <path id="hc-text-circle" d="M 52,52 m -36.5,0 a 36.5,36.5 0 1,1 73,0 a 36.5,36.5 0 1,1 -73,0" />
+        </defs>
+        <!-- Precision outer hairline track & resume progress arc -->
+        <circle cx="52" cy="52" r="47.5" class="hc-lock-track" />
+        <circle cx="52" cy="52" r="47.5" class="hc-save-arc" id="hc-save-arc" transform="rotate(-90 52 52)" />
+        <!-- Refined Swiss-spaced editorial Manrope ring -->
+        <g class="hc-spin-grp" id="hc-spin-grp">
+          <text class="hc-ring-txt">
+            <textPath href="#hc-text-circle" id="hc-ring-text" startOffset="0%" textLength="224" lengthAdjust="spacing">HOLD TO VIEW <tspan class="hc-dot">•</tspan> HOLD TO VIEW <tspan class="hc-dot">•</tspan></textPath>
+          </text>
+        </g>
+      </svg>
+      <span class="hc-play-core">
+        <span class="hc-play-tri">
+          <svg width="12" height="13" viewBox="0 0 14 16" fill="currentColor">
+            <path d="M2.2 1.8C2.2 1.15 2.9 0.75 3.46 1.09L12.7 6.8C13.24 7.13 13.24 7.91 12.7 8.24L3.46 13.95C2.9 14.29 2.2 13.89 2.2 13.24V1.8Z" />
+          </svg>
+        </span>
+      </span>
+    </div>
+  </div>
+)}
+
+<div id="hc-ptr-root" class="hc-ptr-root" data-state="hidden" aria-hidden="true">
+  <!-- Official MIT ful1e5/apple_cursor macOS Arrow Pointer (left_ptr.svg) -->
+  <div class="hc-layer hc-arrow">
+    <svg width="30" height="30" viewBox="55 15 150 220" fill="none" shape-rendering="geometricPrecision">
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M84.1001 48.5601V173.06L110.8 146.56L136.3 207.56L158.3 197.06L133.8 139.06H172.8L84.1001 48.5601Z" fill="#0d1117"/>
+      <path d="M88.0281 44.7102L78.6001 35.0909V48.5601V173.06V186.268L87.9746 176.964L108.876 156.218L131.225 209.681L133.454 215.013L138.669 212.524L160.669 202.024L165.411 199.76L163.366 194.92L142.094 144.56H172.8H185.892L176.728 135.21L88.0281 44.7102Z" stroke="#ffffff" stroke-width="11"/>
+    </svg>
+  </div>
+
+  <!-- Official MIT ful1e5/apple_cursor macOS Pointing Hand (hand2.svg) -->
+  <div class="hc-layer hc-hand">
+    <svg width="30" height="30" viewBox="25 22 208 215" fill="none" shape-rendering="geometricPrecision">
+      <path d="M81.0183 180.026C77.6138 175.993 73.4782 167.747 66.1179 157.738C61.9463 152.076 51.6011 141.415 48.5203 136C45.8471 131.214 46.1348 129.069 46.7702 125.103C47.897 118.048 55.6169 112.555 63.8523 113.296C70.0737 113.847 75.3482 117.7 80.0953 121.34C86.5499 126.275 89.6466 134.286 93.087 141.647C93.8232 143.222 94.2708 143.773 94 142C93.1537 136.459 83.6081 86.5647 83.5009 86.0046L83.495 85.9739L78.7682 61.3943C77.1058 52.7503 80.7622 42.5647 89.5 41.4999C98.1629 40.4443 106.163 46.1267 108.449 54.549L113.464 73.0246C113.821 74.3406 114.109 75.6552 114.333 77.0004C115.57 84.443 119.843 110.194 119.996 111.929C119.97 110.998 119.827 103.622 119.701 97.0462C119.575 90.4682 123.421 85.5 130 85.5C146 85.5 152.62 94.02 152.62 98.5C152.62 92 161.371 87.4611 167 87.4611C175.32 87.4611 181.08 89.468 183 94.5C184.92 99.5319 185.899 113.5 186 114C186.298 115.47 186.93 106.506 191 103C197.838 97.1093 208.5 100.5 209.881 111C210.271 113.967 210.36 119.705 210.36 124.647C210.36 130.455 210.216 133.949 209.881 138.151C209.509 142.644 208.478 152.8 206.98 157.72C205.966 161.045 202.645 168.456 199.331 173.039C199.22 173.193 199.113 173.336 199 173.489C197.587 175.404 187.496 189.232 186.192 195.112C184.778 201.426 185.245 201.471 184.969 205.953C184.778 209.048 185.547 212.822 186.038 214.851C186.224 215.62 185.709 216.394 184.922 216.472C182.015 216.763 175.549 217.291 171.627 216.704C166.94 215.996 166.893 208.615 165.395 205.942C163.333 202.257 157.368 201.089 155.654 203.807C152.957 208.11 147.155 215.827 143.055 216.311C135.36 217.217 119.716 216.703 106.964 216.552C106.164 216.542 105.558 215.811 105.658 215.017C106.063 211.79 106.53 204.298 102.705 201.28C99.0493 198.37 94.7559 193.472 90.9918 190.372L81.0183 180.026Z" fill="#0d1117" stroke="#ffffff" stroke-width="11" paint-order="stroke fill"/>
+      <path d="M175 183L175 145" stroke="rgba(255,255,255,0.68)" stroke-width="8.5" stroke-linecap="round"/>
+      <path d="M152 182.899V144.92" stroke="rgba(255,255,255,0.68)" stroke-width="8.5" stroke-linecap="round"/>
+      <path d="M128.7 143.92V181.899" stroke="rgba(255,255,255,0.68)" stroke-width="8.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- Official MIT ful1e5/apple_cursor macOS I-Beam (xterm.svg) for code/command blocks & text inputs -->
+  <div class="hc-layer hc-ibeam">
+    <svg width="14" height="26" viewBox="64 10 130 236" fill="none" shape-rendering="geometricPrecision">
+      <path d="M88.2013 28.5296C96.4509 28.0189 104.687 29.6958 112.15 33.4009C118.828 36.7164 124.691 41.5584 129.32 47.5506C133.949 41.5584 139.812 36.7164 146.49 33.4009C153.953 29.6958 162.189 28.0189 170.439 28.5296L172.24 28.6411V45.0011L170.109 44.766C163.16 43.9992 156.159 45.7059 150.228 49.6263C144.379 53.4926 139.898 59.296 137.502 66.1408V126.95H149.318V143.202H137.502V190.71C139.934 197.52 144.426 203.284 150.268 207.125C156.195 211.021 163.178 212.72 170.112 211.967L172.24 211.735V228.101L170.429 228.204C162.201 228.67 153.996 226.988 146.547 223.312C139.87 220.017 133.99 215.214 129.32 209.268C124.65 215.214 118.77 220.017 112.093 223.312C104.644 226.988 96.4384 228.67 88.2113 228.204L86.3999 228.101V211.691L88.5661 211.971C102.871 213.821 116.722 205.114 121.847 190.711V143.326H110.031V127.074H121.847V66.0149C116.835 51.6153 102.874 42.7963 88.5812 44.7597L86.3999 45.0593V28.6411L88.2013 28.5296Z" fill="#0d1117"/>
+      <path d="M129.32 39.9081C124.993 35.4135 119.946 31.6894 114.373 28.9224C106.133 24.8316 97.0247 22.9738 87.8923 23.5392L86.0909 23.6507C83.4545 23.8139 81.3999 25.9997 81.3999 28.6411V45.0593C81.3999 46.5041 82.0248 47.8782 83.1137 48.8278C84.2026 49.7773 85.649 50.2094 87.0803 50.0128L89.2616 49.7132C100.803 48.1278 112.353 55.0652 116.847 66.8948V122.074H110.031C107.27 122.074 105.031 124.313 105.031 127.074V143.326C105.031 146.087 107.27 148.326 110.031 148.326H116.847V189.814C112.256 201.653 100.791 208.51 89.2072 207.012L88.6023 211.691L89.2071 207.012L87.041 206.732C85.615 206.548 84.1787 206.986 83.0988 207.936C82.0189 208.885 81.3999 210.253 81.3999 211.691V228.101C81.3999 230.753 83.4698 232.943 86.1171 233.093L87.9284 233.196C97.0255 233.711 106.09 231.85 114.305 227.796C119.893 225.039 124.962 221.33 129.32 216.852C133.678 221.33 138.747 225.039 144.335 227.796C152.55 231.85 161.614 233.711 170.711 233.196L172.523 233.093C175.17 232.943 177.24 230.753 177.24 228.101V211.735C177.24 210.315 176.636 208.962 175.579 208.014C174.522 207.065 173.111 206.611 171.7 206.765L169.572 206.996C163.809 207.622 157.986 206.215 153.015 202.947C148.33 199.867 144.636 195.283 142.502 189.809V148.202H149.318C152.079 148.202 154.318 145.963 154.318 143.202V126.95C154.318 124.189 152.079 121.95 149.318 121.95H142.502V67.0253C144.606 61.5173 148.293 56.8989 152.985 53.7975C157.956 50.5114 163.79 49.0991 169.561 49.7358L171.692 49.9709C173.105 50.1268 174.517 49.6739 175.576 48.7254C176.635 47.7769 177.24 46.4226 177.24 45.0011V28.6411C177.24 25.9997 175.185 23.8139 172.549 23.6507L170.747 23.5392C161.615 22.9738 152.507 24.8316 144.267 28.9224C138.694 31.6894 133.646 35.4135 129.32 39.9081Z" stroke="#ffffff" stroke-width="11" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</div>
+
+<style>
+  /* Hide OS cursor site-wide on desktop fine pointers whenever custom cursor is active.
+     macOS arrow, hand, and I-beam cover every surface (zero Windows cursor fallback!). */
+  :global(html.hc-site-active),
+  :global(html.hc-site-active *) {
+    cursor: none !important;
+  }
+
+  /* Hide custom cursor layers on touch devices */
+  .hc-reel-root,
+  .hc-ptr-root {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    display: none;
+    will-change: transform, opacity;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hc-reel-root,
+    .hc-ptr-root {
+      display: block;
+    }
+  }
+
+  /* Layer 1: Optical Cinema Aperture Lens (smooth trailing lerp inside hero canvas only) */
+  .hc-reel-root {
+    z-index: 9985;
+    opacity: 0;
+    transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hc-reel-root[data-show='1'] {
+    opacity: 1;
+    transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .hc-reel {
+    width: 104px;
+    height: 104px;
+    margin-left: -52px;
+    margin-top: -52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: scale(0.18);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .hc-reel-root[data-show='1'] .hc-reel {
+    transform: scale(1);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .hc-reel-root.is-pressing .hc-reel {
+    transform: scale(0.92);
+    transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hc-reel-root.is-peeking .hc-reel {
+    transform: scale(0.26);
+  }
+  .hc-reel-bg {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: radial-gradient(circle at 32% 24%, rgba(30, 38, 49, 0.90) 0%, rgba(14, 19, 26, 0.94) 68%, rgba(9, 12, 17, 0.96) 100%);
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      0 22px 46px -14px rgba(8, 12, 18, 0.56),
+      0 4px 14px -4px rgba(8, 12, 18, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+  }
+  .hc-reel-ring {
+    position: absolute;
+    inset: 0;
+    width: 104px;
+    height: 104px;
+    max-width: none;
+    overflow: visible;
+  }
+  .hc-lock-track {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.10);
+    stroke-width: 1.1;
+  }
+  .hc-save-arc {
+    fill: none;
+    stroke: #e04c33;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 298.45;
+    stroke-dashoffset: 298.45;
+    filter: drop-shadow(0 0 4px rgba(224, 76, 51, 0.55));
+  }
+  @keyframes hcSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .hc-spin-grp {
+    transform-origin: 52px 52px;
+    animation: hcSpin 16s linear infinite;
+  }
+  .hc-reel-root.is-pressing .hc-spin-grp {
+    animation-duration: 4.5s;
+  }
+  .hc-ring-txt {
+    font-family: var(--font-sans);
+    font-size: 7.4px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    fill: rgba(248, 250, 252, 0.90);
+    text-transform: uppercase;
+  }
+  .hc-dot,
+  :global(.hc-dot) {
+    fill: #e04c33;
+  }
+  .hc-play-core {
+    position: relative;
+    z-index: 2;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px -4px rgba(0, 0, 0, 0.45);
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hc-reel-root.is-pressing .hc-play-core {
+    background: linear-gradient(145deg, #d84a31 0%, #a52e1b 100%);
+    border-color: rgba(255, 255, 255, 0.34);
+    transform: scale(0.92);
+  }
+  .hc-play-tri {
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 1.5px;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+  }
+
+  /* Layer 2: Instant 1:1 macOS Pointer Root (works site-wide & inside native :fullscreen!)
+     Keep root opacity static when visible so .hc-layer owns a single clean ease (no opacity² pop). */
+  .hc-ptr-root {
+    z-index: 2147483647;
+    opacity: 1;
+    pointer-events: none;
+  }
+  .hc-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    transform: scale(0.84);
+    transition: opacity 0.15s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+  /* Start frame when blooming out of the hero reel orb (cleared on next rAF) */
+  .hc-ptr-root[data-from-reel='1'] .hc-layer {
+    transform: scale(0.60) !important;
+    opacity: 0 !important;
+    transition: none !important;
+  }
+  .hc-arrow {
+    width: 30px;
+    height: 30px;
+    margin-left: -9px;
+    margin-top: -5px;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.28));
+    transform-origin: 9px 5px;
+  }
+  .hc-arrow svg { display: block; width: 30px; height: 30px; max-width: none; }
+  .hc-ptr-root[data-state='arrow'] .hc-arrow {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .hc-ptr-root[data-state='arrow'].is-pressing .hc-arrow {
+    transform: scale(0.90);
+  }
+
+  .hc-hand {
+    width: 30px;
+    height: 30px;
+    margin-left: -9.5px;
+    margin-top: -3.5px;
+    filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.28));
+    transform-origin: 9.5px 3.5px;
+  }
+  .hc-hand svg { display: block; width: 30px; height: 30px; max-width: none; }
+  .hc-ptr-root[data-state='hand'] .hc-hand {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .hc-ptr-root[data-state='hand'].is-pressing .hc-hand {
+    transform: scale(0.90);
+  }
+
+  .hc-ibeam {
+    width: 14px;
+    height: 26px;
+    margin-left: -7px;
+    margin-top: -13px;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.3));
+    transform-origin: 7px 13px;
+  }
+  .hc-ibeam svg { display: block; width: 14px; height: 26px; max-width: none; }
+  .hc-ptr-root[data-state='text'] .hc-ibeam {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .hc-ptr-root[data-state='text'].is-pressing .hc-ibeam {
+    transform: scale(0.92);
+  }
+
+  /* ── Mobile / Touch Floating Trigger (matching refined optical cinema lens) ── */
+  .mobile-film-btn {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    width: 78px;
+    height: 78px;
+    margin-left: -39px;
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    z-index: 85;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mobile-film-btn { display: none !important; }
+  }
+  .mobile-film-btn.is-off-hero {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.84);
+  }
+  .mobile-film-btn:active {
+    transform: scale(0.93);
+  }
+  .mf-bg {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: radial-gradient(circle at 32% 24%, rgba(30, 38, 49, 0.90) 0%, rgba(14, 19, 26, 0.94) 68%, rgba(9, 12, 17, 0.96) 100%);
+    backdrop-filter: blur(16px) saturate(165%);
+    -webkit-backdrop-filter: blur(16px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 18px 36px -12px rgba(8, 12, 18, 0.58),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  .mf-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: hcSpin 16s linear infinite;
+  }
+  .mf-track {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.10);
+    stroke-width: 1;
+  }
+  .mf-text {
+    font-family: var(--font-sans);
+    font-size: 6.4px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    fill: rgba(248, 250, 252, 0.90);
+  }
+  .mf-core {
+    position: relative;
+    z-index: 2;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 1.5px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  /* ── Unified Video Backdrop & Shell ── */
+  .sr-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 290;
+    background: rgba(11, 15, 22, 0.84);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .sr-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
+  .sr-shell {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 300;
+    background: #0b0f16;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    box-shadow: 0 38px 90px -24px rgba(0, 0, 0, 0.78);
+    overflow: hidden;
+    will-change: transform, opacity;
+    transform-origin: center center;
+  }
+  .sr-shell[data-mode='peek'] { border-radius: 18px; pointer-events: none; }
+  .sr-shell[data-mode='locked'] { border-radius: 20px; pointer-events: auto; }
+  .sr-shell:fullscreen,
+  .sr-shell:-webkit-full-screen {
+    width: 100vw !important;
+    height: 100vh !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    transform: none !important;
+    inset: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000000;
+  }
+  /* Hide OS cursor inside fullscreen shell only while our reparented macOS cursor lives inside it */
+  .sr-shell:fullscreen,
+  .sr-shell:fullscreen *,
+  .sr-shell:-webkit-full-screen,
+  .sr-shell:-webkit-full-screen * {
+    cursor: none !important;
+  }
+
+  .sr-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #0b0f16;
+  }
+
+  .sr-peek-hud {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(11, 15, 22, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: rgba(248, 250, 252, 0.92);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .sr-peek-hud strong { color: #ff6b6a; font-weight: 700; }
+  .sr-peek-dot { width: 6px; height: 6px; border-radius: 999px; background: #c43a24; }
+  .sr-shell[data-mode='peek'] .sr-peek-hud { opacity: 1; }
+
+  .sr-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(11, 15, 22, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, background 0.18s ease, transform 0.16s ease;
+    z-index: 20;
+  }
+  .sr-close:hover { background: rgba(196, 58, 36, 0.92); border-color: rgba(255, 255, 255, 0.35); }
+  .sr-close:active { transform: scale(0.92); }
+  .sr-shell[data-mode='locked']:not(.controls-hidden) .sr-close { opacity: 1; pointer-events: auto; }
+
+  .sr-controls {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 26px 20px 11px;
+    background: linear-gradient(to top, rgba(11, 15, 22, 0.88) 0%, rgba(11, 15, 22, 0.45) 60%, transparent 100%);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: opacity 0.24s cubic-bezier(0.23, 1, 0.32, 1), transform 0.26s cubic-bezier(0.23, 1, 0.32, 1);
+    z-index: 15;
+  }
+  .sr-shell[data-mode='locked']:not(.controls-hidden) .sr-controls { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+  .sr-scrub-wrap { position: relative; height: 22px; display: flex; align-items: center; margin-bottom: 6px; outline: none; }
+  .sr-scrub-track { position: relative; width: 100%; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); overflow: hidden; transition: height 0.14s ease; }
+  .sr-scrub-wrap:hover .sr-scrub-track { height: 6px; }
+  .sr-scrub-buf { position: absolute; inset: 0 auto 0 0; width: 0%; background: rgba(255, 255, 255, 0.32); border-radius: 999px; }
+  .sr-scrub-fill { position: absolute; inset: 0 auto 0 0; width: 0%; background: #c43a24; border-radius: 999px; }
+  .sr-scrub-thumb { position: absolute; top: 50%; left: 0%; width: 13px; height: 13px; margin-left: -6.5px; margin-top: -6.5px; border-radius: 999px; background: #ffffff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55); transform: scale(0.8); transition: transform 0.14s ease; pointer-events: none; }
+  .sr-scrub-wrap:hover .sr-scrub-thumb { transform: scale(1.1); }
+  .sr-scrub-tip { position: absolute; bottom: 24px; left: 0%; transform: translateX(-50%); padding: 3px 8px; border-radius: 6px; background: rgba(17, 23, 31, 0.94); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-family: var(--font-mono); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; opacity: 0; pointer-events: none; transition: opacity 0.12s ease; }
+  .sr-scrub-wrap:hover .sr-scrub-tip { opacity: 1; }
+
+  .sr-ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .sr-ctrl-left, .sr-ctrl-right { display: flex; align-items: center; gap: 10px; }
+  .sr-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #f8fafc; display: inline-flex; align-items: center; justify-content: center; padding: 0; transition: background 0.16s ease, transform 0.12s ease; }
+  .sr-btn:hover { background: rgba(255, 255, 255, 0.14); }
+  .sr-btn:active { transform: scale(0.92); }
+  .sr-time { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: rgba(248, 250, 252, 0.92); font-variant-numeric: tabular-nums; user-select: none; margin-left: 2px; }
+  .sr-vol-group { display: flex; align-items: center; gap: 6px; margin-left: 4px; }
+  .sr-vol-slider { width: 72px; accent-color: #c43a24; height: 4px; }
+  .sr-chip { height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(255, 255, 255, 0.08); color: #f8fafc; font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; }
+  .sr-chip:hover { background: rgba(255, 255, 255, 0.18); }
+
+  @media (max-width: 680px) {
+    .sr-vol-slider { display: none; }
+    .sr-controls { padding: 28px 12px 10px; }
+    .sr-btn { width: 42px; height: 42px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hc-spin-grp, .mf-ring { animation: none !important; }
+    .sr-backdrop, .sr-shell, .sr-controls { transition-duration: 0.08s !important; }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const isFinePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const isReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ptrRoot = document.getElementById('hc-ptr-root');
+    const reelRoot = document.getElementById('hc-reel-root');
+    const hero = document.getElementById('ahero');
+    const saveArc = document.getElementById('hc-save-arc');
+    const ringText = document.getElementById('hc-ring-text');
+    const backdrop = document.getElementById('showreel-backdrop');
+    const shell = document.getElementById('showreel-shell');
+    const video = document.getElementById('showreel-video');
+    const mobileBtn = document.getElementById('mobile-film-btn');
+    const closeBtn = document.getElementById('sr-close-btn');
+    const playBtn = document.getElementById('sr-play-btn');
+    const muteBtn = document.getElementById('sr-mute-btn');
+    const volSlider = document.getElementById('sr-vol-slider');
+    const speedBtn = document.getElementById('sr-speed-btn');
+    const fsBtn = document.getElementById('sr-fs-btn');
+    const timeEl = document.getElementById('sr-time');
+    const scrubWrap = document.getElementById('sr-scrub-wrap');
+    const scrubFill = document.getElementById('sr-scrub-fill');
+    const scrubBuf = document.getElementById('sr-scrub-buf');
+    const scrubThumb = document.getElementById('sr-scrub-thumb');
+    const scrubTip = document.getElementById('sr-scrub-tip');
+
+    const SAVE_CIRC = 298.45;
+    const HOLD_PEEK_DELAY = 175;
+    const SPEEDS = [1, 1.25, 1.5, 2];
+
+    let mode = 'idle'; // 'idle' | 'peek' | 'locked'
+    let savedTime = 0;
+    let videoAttached = false;
+    let speedIdx = 0;
+    let isPointerDown = false;
+    let downAt = 0;
+    let peekTimer = null;
+    let idleCtrlTimer = null;
+    let isScrubbing = false;
+
+    // Dual-layer coordinates: ptr tracks exact (tx, ty) 1:1 (zero lag!), reel trails smoothly (cx, cy)
+    let tx = -200, ty = -200;
+    let rx = -200, ry = -200;
+    let px = -200, py = -200;
+    let ptrState = 'hidden';
+    let showReel = false;
+    let reelExitUntil = 0;
+    let hasMoved = false;
+    let rafId = null;
+
+    const isTextSelectable = (el) =>
+      !!(el && el.closest && el.closest('input[type="text"], input[type="search"], input[type="email"], textarea, pre, code, [contenteditable="true"]'));
+
+    const isInteractive = (el) =>
+      !!(el && el.closest && el.closest('a, button, summary, label[for], input[type="range"], [role="button"], [role="slider"], .btn, .abtn, .faq-trigger, .mcp-tab, .platform-card, .plate, .eye-btn, .cam-exit'));
+
+    function isInHeroOpenZone(target, clientY) {
+      if (!hero || !reelRoot || mode === 'locked') return false;
+      const intro = document.documentElement.dataset.intro;
+      if (intro === 'playing' || intro === 'zooming') return false;
+      const r = hero.getBoundingClientRect();
+      if (clientY < r.top || clientY > r.bottom || r.bottom <= 80) return false;
+      // Keep the orbiting video cursor over hero headline, subtitle, and decorative hero assets;
+      // switch to the macOS cursor ONLY on real interactive controls & navbar.
+      if (target && target.closest('.site-header, a, button, [role="button"], input, summary, .ahero-quick-copy')) return false;
+      return true;
+    }
+
+    function applyCursor(target, clientX, clientY) {
+      if (!isFinePointer || !ptrRoot) return;
+      const intro = document.documentElement.dataset.intro;
+      if (intro === 'playing' || intro === 'zooming') {
+        document.documentElement.classList.remove('hc-site-active');
+        ptrRoot.dataset.state = 'hidden';
+        if (reelRoot) reelRoot.dataset.show = '0';
+        showReel = false;
+        return;
+      }
+
+      // Snap pointer root 1:1 instantly to real cursor (zero lag & zero transition jump!)
+      ptrRoot.style.transform = `translate3d(${clientX.toFixed(1)}px, ${clientY.toFixed(1)}px, 0)`;
+
+      // Keep custom macOS cursor system active everywhere — code/command/inputs use the official macOS I-beam!
+      document.documentElement.classList.add('hc-site-active');
+
+      const wantReel = mode === 'peek' || isInHeroOpenZone(target, clientY);
+      if (wantReel && reelRoot) {
+        if (!showReel) {
+          // Spawn reel lens centered directly under current arrow hotspot so morph feels seamless!
+          rx = clientX;
+          ry = clientY;
+          reelRoot.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+        }
+        reelExitUntil = 0;
+        ptrRoot.removeAttribute('data-from-reel');
+        showReel = true;
+        reelRoot.dataset.show = mode === 'peek' ? '0' : '1';
+        reelRoot.classList.toggle('is-peeking', mode === 'peek');
+        ptrState = 'hidden';
+        ptrRoot.dataset.state = 'hidden';
+        startLoop();
+      } else {
+        const cameFromReel = showReel;
+        if (showReel && reelRoot) {
+          showReel = false;
+          // Pull the shrinking reel orb tightly into the cursor tip as it fades out
+          reelExitUntil = performance.now() + 240;
+          reelRoot.dataset.show = '0';
+          startLoop();
+        }
+        const nextPtr = isInteractive(target)
+          ? 'hand'
+          : isTextSelectable(target)
+            ? 'text'
+            : 'arrow';
+        if (cameFromReel) {
+          ptrRoot.setAttribute('data-from-reel', '1');
+        }
+        if (ptrState !== nextPtr) {
+          ptrState = nextPtr;
+          ptrRoot.dataset.state = nextPtr;
+        }
+        if (cameFromReel) {
+          void ptrRoot.offsetWidth;
+          requestAnimationFrame(() => ptrRoot.removeAttribute('data-from-reel'));
+        }
+      }
+    }
+
+    // Reparent macOS pointer into #showreel-shell during native Fullscreen so Top Layer NEVER hides it!
+    function syncCursorHostForFullscreen() {
+      if (!ptrRoot) return;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl && shell && fsEl === shell) {
+        if (ptrRoot.parentElement !== shell) shell.appendChild(ptrRoot);
+        if (hasMoved) {
+          ptrRoot.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+          if (ptrState === 'hidden') {
+            ptrState = 'arrow';
+            ptrRoot.dataset.state = 'arrow';
+          }
+        }
+      } else {
+        if (ptrRoot.parentElement !== document.body) document.body.appendChild(ptrRoot);
+        if (hasMoved) {
+          ptrRoot.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+        }
+      }
+    }
+
+    function tick() {
+      rafId = null;
+      const now = performance.now();
+      const reelExiting = !showReel && reelRoot && now < reelExitUntil;
+      if ((showReel || reelExiting) && reelRoot) {
+        const k = reelExiting ? 0.34 : 0.16;
+        rx += (tx - rx) * k;
+        ry += (ty - ry) * k;
+        reelRoot.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+      }
+      if (mode === 'peek' && shell) {
+        px += (tx - px) * 0.14;
+        py += (ty - py) * 0.14;
+        applyShellRect(getPeekRect(px, py), false);
+      }
+      const reelMoving = (showReel || reelExiting) && (Math.abs(tx - rx) > 0.3 || Math.abs(ty - ry) > 0.3);
+      if (mode === 'peek' || reelMoving || reelExiting) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+    function startLoop() {
+      if (rafId == null) rafId = requestAnimationFrame(tick);
+    }
+
+    if (isFinePointer) {
+      window.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        hasMoved = true;
+        tx = e.clientX;
+        ty = e.clientY;
+        if (mode === 'locked' && shell) showControls();
+        applyCursor(e.target, tx, ty);
+      }, { passive: true });
+
+      // Keep cursor state accurate when user scrolls past hero (or back into it) without moving mouse
+      window.addEventListener('scroll', () => {
+        if (!hasMoved || mode !== 'idle') return;
+        applyCursor(document.elementFromPoint(tx, ty), tx, ty);
+      }, { passive: true });
+
+      document.addEventListener('mouseleave', () => {
+        if (mode === 'idle') {
+          if (ptrRoot) ptrRoot.dataset.state = 'hidden';
+          if (reelRoot) reelRoot.dataset.show = '0';
+          showReel = false;
+        }
+      });
+
+      window.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || e.pointerType === 'touch') return;
+        ptrRoot?.classList.add('is-pressing');
+        reelRoot?.classList.add('is-pressing');
+        if (!hero || !shell || !video || mode === 'locked') return;
+        if (!isInHeroOpenZone(e.target, e.clientY)) return;
+        isPointerDown = true;
+        downAt = performance.now();
+        tx = e.clientX;
+        ty = e.clientY;
+        clearTimeout(peekTimer);
+        peekTimer = setTimeout(() => {
+          if (isPointerDown && mode === 'idle') enterPeek();
+        }, HOLD_PEEK_DELAY);
+        startLoop();
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        ptrRoot?.classList.remove('is-pressing');
+        reelRoot?.classList.remove('is-pressing');
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        clearTimeout(peekTimer);
+        peekTimer = null;
+        if (mode === 'peek') {
+          releasePeekToCursor();
+        } else if (mode === 'idle' && performance.now() - downAt < HOLD_PEEK_DELAY + 60) {
+          enterLocked(false);
+        } else if (hasMoved) {
+          applyCursor(e.target, tx, ty);
+        }
+      });
+
+      window.addEventListener('pb:intro-done', () => {
+        if (hasMoved) {
+          const el = document.elementFromPoint(tx, ty);
+          applyCursor(el, tx, ty);
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        syncCursorHostForFullscreen();
+        syncFsIcon();
+      });
+      document.addEventListener('webkitfullscreenchange', () => {
+        syncCursorHostForFullscreen();
+        syncFsIcon();
+      });
+    }
+
+    // ── Stop here on subpages (no hero showreel video mounted) ──
+    if (!hero || !shell || !video || !backdrop) return;
+
+    const fmtTime = (sec) => {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const s = Math.floor(sec);
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    };
+
+    function attachVideoSource() {
+      if (videoAttached) return;
+      videoAttached = true;
+      const useMobile = window.innerWidth < 860 || (navigator.connection && navigator.connection.saveData);
+      const src = useMobile ? '/video/launch-720.mp4' : '/video/launch-1080.mp4';
+      const source = document.createElement('source');
+      source.src = src;
+      source.type = 'video/mp4';
+      video.appendChild(source);
+      video.preload = 'metadata';
+      video.load();
+    }
+
+    function updateRingLabels() {
+      const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 59.5;
+      const frac = Math.max(0, Math.min(1, savedTime / dur));
+      if (saveArc) saveArc.style.strokeDashoffset = String(SAVE_CIRC * (1 - frac));
+      if (ringText) {
+        if (savedTime > 0.25) {
+          ringText.setAttribute('textLength', '224');
+          ringText.innerHTML = 'RESUME FILM <tspan class="hc-dot" fill="#e04c33">•</tspan> RESUME FILM <tspan class="hc-dot" fill="#e04c33">•</tspan>';
+        } else {
+          ringText.setAttribute('textLength', '224');
+          ringText.innerHTML = 'HOLD TO VIEW <tspan class="hc-dot" fill="#e04c33">•</tspan> HOLD TO VIEW <tspan class="hc-dot" fill="#e04c33">•</tspan>';
+        }
+      }
+    }
+
+    function getPeekRect(mx, my) {
+      const w = Math.min(540, Math.max(300, window.innerWidth * 0.42));
+      const h = (w * 9) / 16;
+      const pad = 24;
+      const x = Math.max(pad, Math.min(window.innerWidth - w - pad, mx - w / 2));
+      const y = Math.max(pad, Math.min(window.innerHeight - h - pad, my - h / 2 - 12));
+      return { x, y, w, h };
+    }
+
+    function getLockedRect() {
+      const maxW = Math.min(1120, window.innerWidth * 0.92);
+      const maxH = window.innerHeight * 0.84;
+      let w = maxW;
+      let h = (w * 9) / 16;
+      if (h > maxH) {
+        h = maxH;
+        w = (h * 16) / 9;
+      }
+      return { x: (window.innerWidth - w) / 2, y: (window.innerHeight - h) / 2, w, h };
+    }
+
+    function applyShellRect(rect, smooth = false) {
+      if (document.fullscreenElement === shell || document.webkitFullscreenElement === shell) return;
+      shell.style.width = `${rect.w.toFixed(1)}px`;
+      shell.style.height = `${rect.h.toFixed(1)}px`;
+      shell.style.transition = smooth
+        ? 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), width 0.36s cubic-bezier(0.22, 1, 0.36, 1), height 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease'
+        : 'opacity 0.2s ease';
+      shell.style.transform = `translate3d(${rect.x.toFixed(1)}px, ${rect.y.toFixed(1)}px, 0)`;
+    }
+
+    let lastNonZeroVol = 1;
+
+    function toggleSvg(el, isHidden) {
+      if (!el) return;
+      // SVGElement lacks HTMLElement's .hidden IDL reflection — use toggleAttribute('hidden')!
+      el.toggleAttribute('hidden', !!isHidden);
+      el.style.display = isHidden ? 'none' : 'block';
+    }
+
+    function syncPlayIcon() {
+      if (!playBtn) return;
+      const paused = video.paused;
+      toggleSvg(playBtn.querySelector('.ico-pause'), paused);
+      toggleSvg(playBtn.querySelector('.ico-play'), !paused);
+      playBtn.classList.toggle('is-paused', paused);
+      playBtn.setAttribute('aria-label', paused ? 'Play video' : 'Pause video');
+      playBtn.setAttribute('aria-pressed', String(paused));
+    }
+
+    function syncMuteIcon() {
+      if (!muteBtn) return;
+      const muted = video.muted || video.volume === 0;
+      toggleSvg(muteBtn.querySelector('.ico-vol'), muted);
+      toggleSvg(muteBtn.querySelector('.ico-muted'), !muted);
+      muteBtn.classList.toggle('is-muted', muted);
+      muteBtn.setAttribute('aria-label', muted ? 'Unmute audio' : 'Mute audio');
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      if (volSlider) volSlider.value = muted ? '0' : String(video.volume);
+    }
+
+    function syncFsIcon() {
+      if (!fsBtn) return;
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      toggleSvg(fsBtn.querySelector('.ico-fs-in'), isFs);
+      toggleSvg(fsBtn.querySelector('.ico-fs-out'), !isFs);
+      fsBtn.classList.toggle('is-fs', isFs);
+      fsBtn.setAttribute('aria-label', isFs ? 'Exit fullscreen' : 'Enter fullscreen');
+      fsBtn.setAttribute('aria-pressed', String(isFs));
+    }
+
+    function showControls() {
+      shell.classList.remove('controls-hidden');
+      clearTimeout(idleCtrlTimer);
+      if (mode === 'locked' && !video.paused) {
+        idleCtrlTimer = setTimeout(() => {
+          if (mode === 'locked' && !video.paused && !isScrubbing) {
+            shell.classList.add('controls-hidden');
+          }
+        }, 2600);
+      }
+    }
+
+    function enterPeek() {
+      attachVideoSource();
+      mode = 'peek';
+      if (reelRoot) {
+        reelRoot.dataset.show = '0';
+        reelRoot.classList.add('is-peeking');
+      }
+      shell.hidden = false;
+      shell.dataset.mode = 'peek';
+      shell.style.opacity = '1';
+      px = tx;
+      py = ty;
+      applyShellRect({ x: tx - 48, y: ty - 27, w: 96, h: 54 }, false);
+      void shell.offsetWidth;
+      applyShellRect(getPeekRect(tx, ty), true);
+
+      if (savedTime > 0 && Math.abs(video.currentTime - savedTime) > 0.25) {
+        try { video.currentTime = savedTime; } catch {}
+      }
+      video.muted = false;
+      video.play().catch(() => {
+        video.muted = true;
+        video.play().catch(() => {});
+      });
+      startLoop();
+    }
+
+    function releasePeekToCursor() {
+      clearTimeout(peekTimer);
+      peekTimer = null;
+      if (mode !== 'peek') return;
+      if (Number.isFinite(video.currentTime)) savedTime = video.currentTime;
+      video.pause();
+      updateRingLabels();
+      mode = 'idle';
+      if (reelRoot) {
+        reelRoot.classList.remove('is-peeking');
+        if (hasMoved && isInHeroOpenZone(document.elementFromPoint(tx, ty), ty)) {
+          rx = tx; ry = ty;
+          reelRoot.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+          reelRoot.dataset.show = '1';
+          showReel = true;
+        }
+      }
+      applyShellRect({ x: tx - 48, y: ty - 27, w: 96, h: 54 }, true);
+      shell.style.opacity = '0';
+      setTimeout(() => {
+        if (mode === 'idle') {
+          shell.hidden = true;
+          shell.dataset.mode = 'idle';
+        }
+      }, 260);
+    }
+
+    function enterLocked(openFullscreen = false) {
+      clearTimeout(peekTimer);
+      peekTimer = null;
+      attachVideoSource();
+      const wasIdle = mode === 'idle';
+      mode = 'locked';
+      isPointerDown = false;
+      showReel = false;
+      if (reelRoot) {
+        reelRoot.dataset.show = '0';
+        reelRoot.classList.remove('is-pressing', 'is-peeking');
+      }
+
+      shell.hidden = false;
+      shell.dataset.mode = 'locked';
+      shell.style.opacity = '1';
+      backdrop.classList.add('is-open');
+      backdrop.setAttribute('aria-hidden', 'false');
+      document.documentElement.style.overflow = 'hidden';
+
+      if (wasIdle) {
+        applyShellRect({ x: tx - 80, y: ty - 45, w: 160, h: 90 }, false);
+        void shell.offsetWidth;
+      }
+      applyShellRect(getLockedRect(), true);
+
+      if (savedTime > 0 && Math.abs(video.currentTime - savedTime) > 0.25) {
+        try { video.currentTime = savedTime; } catch {}
+      }
+      video.muted = false;
+      syncMuteIcon();
+      video.play().catch(() => {
+        video.muted = true;
+        syncMuteIcon();
+        video.play().catch(() => {});
+      });
+      syncPlayIcon();
+      syncMuteIcon();
+      syncFsIcon();
+      showControls();
+      if (ptrRoot) {
+        ptrState = 'arrow';
+        ptrRoot.dataset.state = 'arrow';
+      }
+      if (openFullscreen) requestFs();
+    }
+
+    function closeLocked() {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {});
+      }
+      syncCursorHostForFullscreen();
+      if (Number.isFinite(video.currentTime)) savedTime = video.currentTime;
+      video.pause();
+      updateRingLabels();
+      clearTimeout(idleCtrlTimer);
+
+      mode = 'idle';
+      backdrop.classList.remove('is-open');
+      backdrop.setAttribute('aria-hidden', 'true');
+      document.documentElement.style.overflow = '';
+      shell.style.opacity = '0';
+      shell.style.transform = `translate3d(${((window.innerWidth - 400) / 2).toFixed(1)}px, ${((window.innerHeight - 225) / 2).toFixed(1)}px, 0) scale(0.92)`;
+      setTimeout(() => {
+        if (mode === 'idle') {
+          shell.hidden = true;
+          shell.dataset.mode = 'idle';
+        }
+        if (hasMoved) applyCursor(document.elementFromPoint(tx, ty), tx, ty);
+      }, 240);
+    }
+
+    function requestFs() {
+      const fn = shell.requestFullscreen || shell.webkitRequestFullscreen;
+      if (fn && !(document.fullscreenElement || document.webkitFullscreenElement)) {
+        Promise.resolve(fn.call(shell)).then(syncCursorHostForFullscreen).catch(() => {});
+      } else if (document.fullscreenElement || document.webkitFullscreenElement) {
+        (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {});
+      }
+    }
+
+    if (isFinePointer && !isReduced) {
+      hero.addEventListener('pointerenter', () => attachVideoSource(), { once: true, passive: true });
+    }
+
+    if (mobileBtn) {
+      mobileBtn.addEventListener('click', () => enterLocked(false));
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          mobileBtn.classList.toggle('is-off-hero', !(entries[0]?.isIntersecting ?? true));
+        }, { threshold: 0.15 }).observe(hero);
+      }
+    }
+
+    video.addEventListener('timeupdate', () => {
+      if (isScrubbing) return;
+      const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 59.5;
+      const cur = video.currentTime || 0;
+      const pct = Math.max(0, Math.min(100, (cur / dur) * 100));
+      if (scrubFill) scrubFill.style.width = `${pct}%`;
+      if (scrubThumb) scrubThumb.style.left = `${pct}%`;
+      if (timeEl) timeEl.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+      if (scrubWrap) scrubWrap.setAttribute('aria-valuenow', String(Math.floor(cur)));
+      if (mode === 'locked' || mode === 'peek') {
+        savedTime = cur;
+        updateRingLabels();
+      }
+    });
+
+    video.addEventListener('progress', () => {
+      if (!video.buffered.length || !video.duration || !scrubBuf) return;
+      scrubBuf.style.width = `${Math.min(100, (video.buffered.end(video.buffered.length - 1) / video.duration) * 100)}%`;
+    });
+    video.addEventListener('play', syncPlayIcon);
+    video.addEventListener('pause', () => { syncPlayIcon(); if (mode === 'locked') showControls(); });
+    video.addEventListener('volumechange', syncMuteIcon);
+    video.addEventListener('ended', () => { savedTime = 0; updateRingLabels(); syncPlayIcon(); if (mode === 'locked') showControls(); });
+
+    playBtn?.addEventListener('click', () => {
+      if (video.paused) { if (video.ended) video.currentTime = 0; video.play().catch(() => {}); }
+      else video.pause();
+      syncPlayIcon();
+      showControls();
+    });
+    video.addEventListener('click', () => {
+      if (mode !== 'locked') return;
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+      syncPlayIcon();
+      showControls();
+    });
+    muteBtn?.addEventListener('click', () => {
+      if (video.muted || video.volume === 0) {
+        video.muted = false;
+        video.volume = lastNonZeroVol > 0 ? lastNonZeroVol : 0.8;
+      } else {
+        lastNonZeroVol = video.volume || 1;
+        video.muted = true;
+      }
+      syncMuteIcon();
+      showControls();
+    });
+    volSlider?.addEventListener('input', () => {
+      const v = Number(volSlider.value);
+      video.volume = v;
+      if (v > 0) lastNonZeroVol = v;
+      video.muted = v === 0;
+      syncMuteIcon();
+    });
+    speedBtn?.addEventListener('click', () => {
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      video.playbackRate = SPEEDS[speedIdx];
+      speedBtn.textContent = `${SPEEDS[speedIdx]}x`;
+      showControls();
+    });
+    fsBtn?.addEventListener('click', requestFs);
+    closeBtn?.addEventListener('click', closeLocked);
+    backdrop.addEventListener('click', closeLocked);
+
+    const seekFromEvent = (e) => {
+      if (!scrubWrap || !video.duration) return;
+      const r = scrubWrap.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      const t = frac * video.duration;
+      if (scrubTip) { scrubTip.style.left = `${frac * 100}%`; scrubTip.textContent = fmtTime(t); }
+      if (isScrubbing) {
+        if (scrubFill) scrubFill.style.width = `${frac * 100}%`;
+        if (scrubThumb) scrubThumb.style.left = `${frac * 100}%`;
+        video.currentTime = t;
+        savedTime = t;
+      }
+    };
+    scrubWrap?.addEventListener('pointermove', seekFromEvent);
+    scrubWrap?.addEventListener('pointerdown', (e) => {
+      isScrubbing = true;
+      scrubWrap.setPointerCapture(e.pointerId);
+      seekFromEvent(e);
+      showControls();
+    });
+    scrubWrap?.addEventListener('pointerup', () => { isScrubbing = false; });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target && e.target.matches('input, textarea')) return;
+      const k = e.key.toLowerCase();
+      if (mode === 'peek' && k === 'f') { e.preventDefault(); enterLocked(true); return; }
+      if (mode !== 'locked') return;
+      if (k === 'escape') { e.preventDefault(); closeLocked(); }
+      else if (k === 'f') { e.preventDefault(); requestFs(); }
+      else if (k === ' ' || k === 'k') { e.preventDefault(); video.paused ? video.play().catch(() => {}) : video.pause(); showControls(); }
+      else if (k === 'm') muteBtn?.click();
+      else if (k === 'arrowright') { e.preventDefault(); video.currentTime = Math.min(video.duration || 59.5, (video.currentTime || 0) + 5); showControls(); }
+      else if (k === 'arrowleft') { e.preventDefault(); video.currentTime = Math.max(0, (video.currentTime || 0) - 5); showControls(); }
+    });
+
+    window.addEventListener('resize', () => {
+      if (mode === 'locked') applyShellRect(getLockedRect(), false);
+    });
+  })();
+</script>

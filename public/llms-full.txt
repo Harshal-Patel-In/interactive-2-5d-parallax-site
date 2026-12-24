@@ -1,4 +1,4 @@
-# interactive-2-5d-parallax (v4.5.1) - Full Reference for LLMs and Search Agents
+# interactive-2-5d-parallax (v4.5.2) - Full Reference for LLMs and Search Agents
 
 Product: interactive-2-5d-parallax
 Author: Harshal-Patel-In

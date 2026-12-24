@@ -14,7 +14,7 @@
 
 ## Official Links
 - GitHub: https://github.com/Harshal-Patel-In/interactive-2-5d-parallax
-- npm (v4.5.1): https://www.npmjs.com/package/interactive-2-5d-parallax
+- npm (v4.5.2): https://www.npmjs.com/package/interactive-2-5d-parallax
 - skills.sh: https://skills.sh/Harshal-Patel-In/interactive-2-5d-parallax
 - Context7: https://context7.com/harshal-patel-in/interactive-2-5d-parallax
 - DeepWiki: https://deepwiki.com/Harshal-Patel-In/interactive-2-5d-parallax
