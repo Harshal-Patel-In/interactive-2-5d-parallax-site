@@ -1,12 +1,13 @@
 ---
 /**
  * KeyholeLoader.astro
- * Once-per-session borderless 3-plate SVG <mask> preloader using the exact
- * logo geometry from icon-rounded-dark.svg (viewBox 0 0 64 64).
+ * Borderless 3-plate SVG <mask> preloader using the exact geometry from
+ * icon-rounded-dark.svg (viewBox 0 0 64 64), staged on a GPU-fast optical
+ * drafting bench: radial studio spotlight, hero-matching 72px CSS grid,
+ * viewfinder corner brackets, Z-depth shaded floating plates, and a
+ * precision vermilion progress gauge.
  *
- * ZERO border stroke on the cutout apertures. All 3 plates turn hollow
- * simultaneously to reveal the live hero, then the ENTIRE 3-plate stack zooms
- * straight forward in parallax depth past every edge of the viewport.
+ * ZERO border stroke on the cutout apertures. Zero nested SVG masks.
  */
 ---
 
@@ -23,6 +24,13 @@
     xmlns="http://www.w3.org/2000/svg"
   >
     <defs>
+      <!-- Studio radial spotlight (single fast fill inside mask) -->
+      <radialGradient id="kh-spot" cx="50%" cy="50%" r="58%">
+        <stop offset="0%" stop-color="#17202c" />
+        <stop offset="52%" stop-color="#0d121a" />
+        <stop offset="100%" stop-color="#070a0f" />
+      </radialGradient>
+
       <!-- Borderless cutout mask: white = dark curtain, black = pure transparent portal -->
       <mask id="kh-mask" maskUnits="userSpaceOnUse" x="-6000" y="-6000" width="13920" height="13080">
         <rect x="-6000" y="-6000" width="13920" height="13080" fill="#ffffff" />
@@ -34,28 +42,58 @@
       </mask>
     </defs>
 
-    <!-- Full-viewport dark cinema curtain pierced by the pure borderless 3-plate stack mask -->
+    <!-- Single fast masked curtain rect -->
     <rect
       id="kh-curtain"
       x="-400"
       y="-400"
       width="2720"
       height="1880"
-      fill="#0c1017"
+      fill="url(#kh-spot)"
       mask="url(#kh-mask)"
     />
 
-    <!-- Solid white 3-plate logo that floats during load, then dissolves into hollow windows -->
-    <g id="kh-solid-group" transform="translate(960 540) scale(2.8) translate(-32 -32)">
-      <polygon id="kh-p0" points="8,34 22,34 34,56 20,56" fill="#f8fafc" />
-      <polygon id="kh-p1" points="19,21 33,21 45,43 31,43" fill="#f8fafc" />
+    <!-- Solid 3-plate logo with progressive Z-depth shading while floating, then dissolves into hollow windows -->
+    <g id="kh-solid-group" class="kh-solid-group" transform="translate(960 540) scale(2.8) translate(-32 -32)">
+      <polygon id="kh-p0" points="8,34 22,34 34,56 20,56" fill="#8b96a6" />
+      <polygon id="kh-p1" points="19,21 33,21 45,43 31,43" fill="#d3dbe5" />
       <polygon id="kh-p2" points="30,8 44,8 56,30 42,30" fill="#f8fafc" />
     </g>
   </svg>
 
-  <div class="kh-meta" id="kh-meta">
-    <span class="kh-brand">interactive-2-5d-parallax</span>
-    <span class="kh-pct" id="kh-pct">00</span>
+  <!-- GPU-fast CSS 72px drafting grid matching hero cadence (fades out cleanly before hollow) -->
+  <div class="kh-grid" id="kh-grid"></div>
+
+  <!-- Quiet center optical reticle ticks (fades out before hollow) -->
+  <div class="kh-reticle" id="kh-reticle">
+    <span class="kh-rt kh-rt-l"></span>
+    <span class="kh-rt kh-rt-r"></span>
+    <span class="kh-rt kh-rt-t"></span>
+    <span class="kh-rt kh-rt-b"></span>
+  </div>
+
+  <!-- Editorial viewfinder corner brackets & quiet perimeter telemetry -->
+  <div class="kh-chrome" id="kh-chrome">
+    <span class="kh-brk kh-tl"></span>
+    <span class="kh-brk kh-tr"></span>
+    <span class="kh-brk kh-bl"></span>
+    <span class="kh-brk kh-br"></span>
+
+    <span class="kh-tag kh-tag-tl"><span class="kh-dot"></span>OPTICAL INIT</span>
+    <span class="kh-tag kh-tag-tr">2.5D &middot; WEBGL</span>
+    <span class="kh-tag kh-tag-bl">interactive-2-5d-parallax</span>
+    <span class="kh-tag kh-tag-br">v4.5.2 &middot; MIT</span>
+  </div>
+
+  <!-- Precision vermilion hairline gauge anchored directly beneath the 3-plate mark -->
+  <div class="kh-gauge" id="kh-meta">
+    <div class="kh-track">
+      <div class="kh-fill" id="kh-fill"></div>
+    </div>
+    <div class="kh-readout">
+      <span class="kh-stage" id="kh-stage">FONTS</span>
+      <span class="kh-pct" id="kh-pct">00</span>
+    </div>
   </div>
 </div>
 
@@ -111,33 +149,152 @@
     width: 100%;
     height: 100%;
     display: block;
+    z-index: 2;
     will-change: transform, opacity;
   }
 
-  .kh-meta {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: clamp(24px, 4.5vh, 42px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: rgba(248, 250, 252, 0.72);
-    transition: opacity 0.24s ease;
-    pointer-events: none;
+  .kh-solid-group {
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
   }
 
+  /* Hero-matching 72px CSS drafting grid layered over spotlight, behind solid plates */
+  .kh-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(248, 250, 252, 0.042) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(248, 250, 252, 0.042) 1px, transparent 1px);
+    background-size: 72px 72px;
+    background-position: center center;
+    mask-image: radial-gradient(ellipse 64% 60% at 50% 50%, #000 0%, rgba(0, 0, 0, 0.38) 54%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 64% 60% at 50% 50%, #000 0%, rgba(0, 0, 0, 0.38) 54%, transparent 100%);
+    transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Center optical reticle hairlines */
+  .kh-reticle {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 240px;
+    height: 240px;
+    margin-left: -120px;
+    margin-top: -120px;
+    z-index: 3;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .kh-rt {
+    position: absolute;
+    background: rgba(248, 250, 252, 0.14);
+  }
+  .kh-rt-l { left: 0; top: 50%; width: 24px; height: 1px; margin-top: -0.5px; }
+  .kh-rt-r { right: 0; top: 50%; width: 24px; height: 1px; margin-top: -0.5px; }
+  .kh-rt-t { top: 0; left: 50%; width: 1px; height: 22px; margin-left: -0.5px; }
+  .kh-rt-b { bottom: 0; left: 50%; width: 1px; height: 22px; margin-left: -0.5px; }
+
+  /* Outer viewfinder corner brackets & micro telemetry */
+  .kh-chrome {
+    position: fixed;
+    inset: clamp(18px, 3vw, 34px);
+    z-index: 4;
+    pointer-events: none;
+    transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .kh-brk {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: rgba(248, 250, 252, 0.24);
+    border-style: solid;
+    border-width: 0;
+  }
+  .kh-tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+  .kh-tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+  .kh-bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+  .kh-br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+
+  .kh-tag {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(248, 250, 252, 0.46);
+    white-space: nowrap;
+  }
+  .kh-tag-tl { top: 12px; left: 16px; }
+  .kh-tag-tr { top: 12px; right: 16px; }
+  .kh-tag-bl { bottom: 12px; left: 16px; text-transform: none; letter-spacing: 0.04em; color: rgba(248, 250, 252, 0.52); }
+  .kh-tag-br { bottom: 12px; right: 16px; }
+
+  .kh-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: #e04c33;
+  }
+
+  /* Precision hairline gauge centered right below the 3-plate mark */
+  .kh-gauge {
+    position: fixed;
+    left: 50%;
+    top: calc(50% + clamp(114px, 14vh, 142px));
+    width: 184px;
+    z-index: 4;
+    transform: translateX(-50%);
+    pointer-events: none;
+    transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .kh-track {
+    position: relative;
+    width: 100%;
+    height: 1.5px;
+    border-radius: 999px;
+    background: rgba(248, 250, 252, 0.14);
+    overflow: hidden;
+  }
+  .kh-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #c43a24 0%, #e04c33 100%);
+    box-shadow: 0 0 8px rgba(224, 76, 51, 0.5);
+  }
+  .kh-readout {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 9px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .kh-stage {
+    color: rgba(248, 250, 252, 0.54);
+    font-weight: 500;
+  }
   .kh-pct {
-    color: #ff6b6a;
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
     font-variant-numeric: tabular-nums;
-    min-width: 24px;
-    text-align: right;
+  }
+
+  @media (max-width: 680px) {
+    .kh-tag-bl { display: none; }
+    .kh-gauge { width: 160px; top: calc(50% + 104px); }
+    .kh-reticle { width: 188px; height: 188px; margin-left: -94px; margin-top: -94px; }
+    .kh-tag { font-size: 9px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -165,6 +322,11 @@
     const holesGroup = document.getElementById('kh-holes');
     const solidGroup = document.getElementById('kh-solid-group');
     const meta = document.getElementById('kh-meta');
+    const chrome = document.getElementById('kh-chrome');
+    const grid = document.getElementById('kh-grid');
+    const reticle = document.getElementById('kh-reticle');
+    const fillEl = document.getElementById('kh-fill');
+    const stageEl = document.getElementById('kh-stage');
     const pctEl = document.getElementById('kh-pct');
     const curtain = document.getElementById('kh-curtain');
 
@@ -203,6 +365,18 @@
     const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
     const easeZoom = (t) => Math.pow(t, 2.3);
 
+    function setGauge(val) {
+      const clamped = Math.max(0, Math.min(100, val));
+      const rounded = Math.round(clamped);
+      if (pctEl) pctEl.textContent = String(rounded).padStart(2, '0');
+      if (fillEl) fillEl.style.width = `${clamped.toFixed(1)}%`;
+      if (stageEl) {
+        if (rounded >= 98) stageEl.textContent = 'READY';
+        else if (rounded >= 38) stageEl.textContent = 'LAYERS';
+        else stageEl.textContent = 'FONTS';
+      }
+    }
+
     function cleanup() {
       if (finished) return;
       finished = true;
@@ -229,7 +403,7 @@
       if (phase === 'load') {
         const dest = ready || elapsed > MAX_LOAD_MS ? 100 : targetProgress;
         progress += (dest - progress) * 0.14;
-        if (pctEl) pctEl.textContent = String(Math.round(progress)).padStart(2, '0');
+        setGauge(progress);
 
         const s = now * 0.0046;
         p0?.setAttribute('transform', `translate(0 ${(Math.sin(s) * 4.4).toFixed(2)})`);
@@ -237,7 +411,7 @@
         p2?.setAttribute('transform', `translate(0 ${(Math.sin(s - 1.7) * 4.4).toFixed(2)})`);
 
         if ((ready && elapsed >= MIN_LOAD_MS && progress > 96) || elapsed >= MAX_LOAD_MS) {
-          if (pctEl) pctEl.textContent = '100';
+          setGauge(100);
           phase = 'align';
           phaseStart = now;
         }
@@ -248,7 +422,12 @@
         p0?.setAttribute('transform', `translate(0 ${(Math.sin(s) * 4.4 * k).toFixed(2)})`);
         p1?.setAttribute('transform', `translate(0 ${(Math.sin(s - 0.85) * 5.0 * k).toFixed(2)})`);
         p2?.setAttribute('transform', `translate(0 ${(Math.sin(s - 1.7) * 4.4 * k).toFixed(2)})`);
-        if (meta && t > 0.2) meta.style.opacity = '0';
+        if (t > 0.12) {
+          if (meta) { meta.style.opacity = '0'; meta.style.transform = 'translateX(-50%) translateY(6px)'; }
+          if (chrome) chrome.style.opacity = '0';
+          if (reticle) reticle.style.opacity = '0';
+          if (grid) grid.style.opacity = '0';
+        }
 
         if (t >= 1) {
           p0?.removeAttribute('transform');
@@ -284,7 +463,6 @@
         const e = easeZoom(t);
         const groupScale = 2.8 + e * 68;
         holesGroup?.setAttribute('transform', `translate(960 540) scale(${groupScale.toFixed(3)}) translate(-32 -32)`);
-        // Subtle parallax peel as the 3 plates sweep past viewport edges
         hole0?.setAttribute('transform', `translate(${(-e * 10).toFixed(2)} ${(e * 8).toFixed(2)})`);
         hole2?.setAttribute('transform', `translate(${(e * 10).toFixed(2)} ${(-e * 8).toFixed(2)})`);
 

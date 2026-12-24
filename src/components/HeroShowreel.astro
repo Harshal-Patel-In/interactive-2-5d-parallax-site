@@ -910,7 +910,10 @@ const { enableReel = false } = Astro.props;
       if (videoAttached) return;
       videoAttached = true;
       const useMobile = window.innerWidth < 860 || (navigator.connection && navigator.connection.saveData);
-      const src = useMobile ? '/video/launch-720.mp4' : '/video/launch-1080.mp4';
+      // Serve MP4s from jsDelivr CDN (real HTTP 206 Partial Content + Content-Type: video/mp4)
+      // because Cloudflare Workers Static Assets returns 200 OK without Accept-Ranges: bytes.
+      const CDN_BASE = 'https://cdn.jsdelivr.net/gh/Harshal-Patel-In/interactive-2-5d-parallax-site@main/public/video';
+      const src = useMobile ? `${CDN_BASE}/launch-720.mp4` : `${CDN_BASE}/launch-1080.mp4`;
       const source = document.createElement('source');
       source.src = src;
       source.type = 'video/mp4';
